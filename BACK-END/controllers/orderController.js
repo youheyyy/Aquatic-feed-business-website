@@ -288,49 +288,37 @@ class OrderController {
     }
   }
 
-  // Xóa đơn hàng
+  // Xóa đơn hàng (soft delete)
   static async deleteOrder(req, res) {
-    const client = await db.pool.connect();
-
     try {
-      await client.query('BEGIN');
-
       const { id } = req.params;
 
-      // Xóa chi tiết đơn hàng trước
-      await client.query('DELETE FROM orderdetails WHERE orderid = $1', [id]);
-
-      // Xóa đơn hàng
-      const result = await client.query('DELETE FROM orders WHERE orderid = $1 RETURNING *', [id]);
-
-      if (result.rows.length === 0) {
-        await client.query('ROLLBACK');
+      // Kiểm tra đơn hàng tồn tại
+      const existingOrder = await Order.findById(id);
+      if (!existingOrder) {
         return res.status(404).json({
           success: false,
           message: 'Không tìm thấy đơn hàng'
         });
       }
 
+      // Soft delete đơn hàng (sử dụng model method)
+      await Order.delete(id);
+
       // Clean up stored payment method
       orderPaymentMethods.delete(parseInt(id));
 
-      await client.query('COMMIT');
-
       res.json({
         success: true,
-        message: 'Xóa đơn hàng thành công',
-        data: result.rows[0]
+        message: 'Xóa đơn hàng thành công'
       });
     } catch (error) {
-      await client.query('ROLLBACK');
       console.error('Error deleting order:', error);
       res.status(500).json({
         success: false,
         message: 'Lỗi khi xóa đơn hàng',
         error: error.message
       });
-    } finally {
-      client.release();
     }
   }
 

@@ -12,6 +12,7 @@ class Category {
           description,
           imagecategory
         FROM categories
+        WHERE is_deleted = FALSE
         ORDER BY categoryname ASC
       `;
       const result = await db.query(query);
@@ -31,7 +32,7 @@ class Category {
           description,
           imagecategory
         FROM categories
-        WHERE categoryid = $1
+        WHERE categoryid = $1 AND is_deleted = FALSE
       `;
       const result = await db.query(query, [id]);
       return result.rows[0];
@@ -98,7 +99,7 @@ class Category {
       const checkQuery = `
         SELECT COUNT(*) as product_count
         FROM products
-        WHERE categoryid = $1
+        WHERE categoryid = $1 AND is_deleted = FALSE
       `;
       const checkResult = await db.query(checkQuery, [id]);
 
@@ -107,7 +108,8 @@ class Category {
       }
 
       const query = `
-        DELETE FROM categories
+        UPDATE categories
+        SET is_deleted = TRUE
         WHERE categoryid = $1
         RETURNING categoryid
       `;
@@ -129,7 +131,8 @@ class Category {
           c.imagecategory,
           COUNT(p.productid) as product_count
         FROM categories c
-        LEFT JOIN products p ON c.categoryid = p.categoryid
+        LEFT JOIN products p ON c.categoryid = p.categoryid AND p.is_deleted = FALSE
+        WHERE c.is_deleted = FALSE
         GROUP BY c.categoryid, c.categoryname, c.description, c.imagecategory
         ORDER BY c.categoryname ASC
       `;
@@ -151,6 +154,7 @@ class Category {
           imagecategory
         FROM categories
         WHERE categoryname ILIKE $1 OR description ILIKE $1
+          AND is_deleted = FALSE
         ORDER BY categoryname ASC
       `;
       const result = await db.query(query, [`%${searchTerm}%`]);

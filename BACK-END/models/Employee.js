@@ -119,7 +119,7 @@ class Employee {
   static async getByPosition(position) {
     try {
       const result = await db.query(`
-        SELECT e.*, u.username, u.email, r.rolename 
+        SELECT e.*, u.username, u.email, u.phone, r.rolename 
         FROM employees e
         LEFT JOIN users u ON e.userid = u.userid
         LEFT JOIN roles r ON u.roleid = r.roleid

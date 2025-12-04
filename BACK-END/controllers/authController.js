@@ -388,6 +388,199 @@ class AuthController {
       });
     }
   }
+
+  // Request password reset - Generate and send OTP
+  static async requestPasswordReset(req, res) {
+    try {
+      const { email } = req.body;
+
+      // Validation
+      if (!email) {
+        return res.status(400).json({
+          success: false,
+          message: 'Email là bắt buộc'
+        });
+      }
+
+      // Validate email format
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(email)) {
+        return res.status(400).json({
+          success: false,
+          message: 'Email không hợp lệ'
+        });
+      }
+
+      // Check if user exists
+      const user = await UserModel.findByEmail(email);
+      if (!user) {
+        // Don't reveal if email exists or not for security
+        return res.status(200).json({
+          success: true,
+          message: 'Nếu email tồn tại, mã OTP đã được gửi'
+        });
+      }
+
+      // Generate 6-digit OTP
+      const otp = Math.floor(100000 + Math.random() * 900000).toString();
+
+      // Set expiration time (10 minutes from now)
+      const expiresAt = new Date(Date.now() + 10 * 60 * 1000);
+
+      // Store OTP in database
+      const db = require('../config/database');
+      const query = `
+        INSERT INTO password_reset_otps (email, otp, expires_at)
+        VALUES ($1, $2, $3)
+        RETURNING id
+      `;
+      await db.query(query, [email, otp, expiresAt]);
+
+      // Send OTP email
+      const emailService = require('../config/emailService');
+      const emailResult = await emailService.sendOTPEmail(email, otp, user.username);
+
+      if (!emailResult.success) {
+        return res.status(500).json({
+          success: false,
+          message: 'Không thể gửi email. Vui lòng thử lại sau.'
+        });
+      }
+
+      res.status(200).json({
+        success: true,
+        message: 'Mã OTP đã được gửi đến email của bạn'
+      });
+    } catch (error) {
+      console.error('Error in requestPasswordReset:', error);
+      res.status(500).json({
+        success: false,
+        message: 'Lỗi khi yêu cầu đặt lại mật khẩu',
+        error: error.message
+      });
+    }
+  }
+
+  // Verify OTP
+  static async verifyOTP(req, res) {
+    try {
+      const { email, otp } = req.body;
+
+      // Validation
+      if (!email || !otp) {
+        return res.status(400).json({
+          success: false,
+          message: 'Email và OTP là bắt buộc'
+        });
+      }
+
+      // Find valid OTP
+      const db = require('../config/database');
+      const query = `
+        SELECT * FROM password_reset_otps
+        WHERE email = $1 AND otp = $2 AND is_used = false AND expires_at > NOW()
+        ORDER BY created_at DESC
+        LIMIT 1
+      `;
+      const result = await db.query(query, [email, otp]);
+
+      if (result.rows.length === 0) {
+        return res.status(400).json({
+          success: false,
+          message: 'Mã OTP không hợp lệ hoặc đã hết hạn'
+        });
+      }
+
+      res.status(200).json({
+        success: true,
+        message: 'Mã OTP hợp lệ'
+      });
+    } catch (error) {
+      console.error('Error in verifyOTP:', error);
+      res.status(500).json({
+        success: false,
+        message: 'Lỗi khi xác thực OTP',
+        error: error.message
+      });
+    }
+  }
+
+  // Reset password with verified OTP
+  static async resetPassword(req, res) {
+    try {
+      const { email, otp, newPassword } = req.body;
+
+      // Validation
+      if (!email || !otp || !newPassword) {
+        return res.status(400).json({
+          success: false,
+          message: 'Email, OTP và mật khẩu mới là bắt buộc'
+        });
+      }
+
+      // Validate password length
+      if (newPassword.length < 6) {
+        return res.status(400).json({
+          success: false,
+          message: 'Mật khẩu phải có ít nhất 6 ký tự'
+        });
+      }
+
+      const db = require('../config/database');
+
+      // Verify OTP again and mark as used
+      const otpQuery = `
+        SELECT * FROM password_reset_otps
+        WHERE email = $1 AND otp = $2 AND is_used = false AND expires_at > NOW()
+        ORDER BY created_at DESC
+        LIMIT 1
+      `;
+      const otpResult = await db.query(otpQuery, [email, otp]);
+
+      if (otpResult.rows.length === 0) {
+        return res.status(400).json({
+          success: false,
+          message: 'Mã OTP không hợp lệ hoặc đã hết hạn'
+        });
+      }
+
+      // Mark OTP as used
+      const updateOtpQuery = `
+        UPDATE password_reset_otps
+        SET is_used = true
+        WHERE id = $1
+      `;
+      await db.query(updateOtpQuery, [otpResult.rows[0].id]);
+
+      // Get user
+      const user = await UserModel.findByEmail(email);
+      if (!user) {
+        return res.status(404).json({
+          success: false,
+          message: 'Người dùng không tồn tại'
+        });
+      }
+
+      // Update password
+      await UserModel.changePassword(user.userid, newPassword);
+
+      // Send success email
+      const emailService = require('../config/emailService');
+      await emailService.sendPasswordResetSuccessEmail(email, user.username);
+
+      res.status(200).json({
+        success: true,
+        message: 'Mật khẩu đã được đặt lại thành công'
+      });
+    } catch (error) {
+      console.error('Error in resetPassword:', error);
+      res.status(500).json({
+        success: false,
+        message: 'Lỗi khi đặt lại mật khẩu',
+        error: error.message
+      });
+    }
+  }
 }
 
 module.exports = AuthController;

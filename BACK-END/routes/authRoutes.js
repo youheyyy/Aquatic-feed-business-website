@@ -39,4 +39,25 @@ router.get('/me', verifyToken, AuthController.getMe);
  */
 router.post('/logout', verifyToken, AuthController.logout);
 
+/**
+ * @route   POST /api/auth/forgot-password
+ * @desc    Request password reset - Generate and send OTP
+ * @access  Public
+ */
+router.post('/forgot-password', AuthController.requestPasswordReset);
+
+/**
+ * @route   POST /api/auth/verify-otp
+ * @desc    Verify OTP code
+ * @access  Public
+ */
+router.post('/verify-otp', AuthController.verifyOTP);
+
+/**
+ * @route   POST /api/auth/reset-password
+ * @desc    Reset password with verified OTP
+ * @access  Public
+ */
+router.post('/reset-password', AuthController.resetPassword);
+
 module.exports = router;

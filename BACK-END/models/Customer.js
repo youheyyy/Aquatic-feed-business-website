@@ -5,9 +5,10 @@ const Customer = {
   // Lấy tất cả khách hàng
   getAll: async () => {
     const query = `
-      SELECT c.*, u.username, u.email, u.phone 
+      SELECT c.*, u.username, u.email, u.phone, u.avata 
       FROM customers c
       LEFT JOIN users u ON c.userid = u.userid
+      WHERE c.is_deleted = FALSE
       ORDER BY c.customerid DESC
     `;
     const result = await db.query(query);
@@ -17,10 +18,10 @@ const Customer = {
   // Lấy khách hàng theo ID
   getById: async (customerId) => {
     const query = `
-      SELECT c.*, u.username, u.email, u.phone 
+      SELECT c.*, u.username, u.email, u.phone, u.avata 
       FROM customers c
       LEFT JOIN users u ON c.userid = u.userid
-      WHERE c.customerid = $1
+      WHERE c.customerid = $1 AND c.is_deleted = FALSE
     `;
     const result = await db.query(query, [customerId]);
     return result.rows[0];
@@ -29,10 +30,10 @@ const Customer = {
   // Lấy khách hàng theo UserID
   getByUserId: async (userId) => {
     const query = `
-      SELECT c.*, u.username, u.email, u.phone 
+      SELECT c.*, u.username, u.email, u.phone, u.avata 
       FROM customers c
       LEFT JOIN users u ON c.userid = u.userid
-      WHERE c.userid = $1
+      WHERE c.userid = $1 AND c.is_deleted = FALSE
     `;
     const result = await db.query(query, [userId]);
     return result.rows[0];
@@ -63,9 +64,9 @@ const Customer = {
     return result.rows[0];
   },
 
-  // Xóa khách hàng
+  // Xóa khách hàng (soft delete)
   delete: async (customerId) => {
-    const query = 'DELETE FROM customers WHERE customerid = $1 RETURNING *';
+    const query = 'UPDATE customers SET is_deleted = TRUE WHERE customerid = $1 RETURNING *';
     const result = await db.query(query, [customerId]);
     return result.rows[0];
   },
@@ -73,13 +74,14 @@ const Customer = {
   // Tìm kiếm khách hàng
   search: async (searchTerm) => {
     const query = `
-      SELECT c.*, u.username, u.email, u.phone 
+      SELECT c.*, u.username, u.email, u.phone, u.avata 
       FROM customers c
       LEFT JOIN users u ON c.userid = u.userid
       WHERE c.fullname ILIKE $1 
          OR c.address ILIKE $1 
          OR c.city ILIKE $1
          OR u.email ILIKE $1
+         AND c.is_deleted = FALSE
       ORDER BY c.customerid DESC
     `;
     const result = await db.query(query, [`%${searchTerm}%`]);

@@ -2,6 +2,24 @@
 const db = require('../config/database');
 
 class Product {
+  // Helper method để format dữ liệu sản phẩm
+  static formatProduct(product) {
+    if (!product) return null;
+
+    return {
+      ...product,
+      // Chuyển đổi price từ numeric sang number
+      price: product.price ? parseFloat(product.price) : null,
+      // Chuyển đổi weight từ numeric sang number nếu có
+      weight: product.weight ? parseFloat(product.weight) : null
+    };
+  }
+
+  // Helper method để format nhiều sản phẩm
+  static formatProducts(products) {
+    return products.map(product => this.formatProduct(product));
+  }
+
   // Lấy tất cả sản phẩm với phân trang và tìm kiếm
   static async getAll(page = 1, limit = 10, search = '') {
     const offset = (page - 1) * limit;
@@ -16,12 +34,7 @@ class Product {
       LEFT JOIN categories c ON p.categoryid = c.categoryid
       LEFT JOIN suppliers s ON p.supplierid = s.supplierid
       LEFT JOIN images i ON p.productid = i.productid AND i.ismain = true
-      LEFT JOIN (
-        SELECT productid, SUM(quantity) as quantity
-        FROM stocks
-        GROUP BY productid
-      ) st ON p.productid = st.productid
-      WHERE 1=1
+      WHERE p.is_deleted = FALSE
     `;
 
     const params = [];
@@ -37,7 +50,7 @@ class Product {
     const result = await db.query(query, params);
 
     // Đếm tổng số sản phẩm
-    let countQuery = `SELECT COUNT(*) FROM products p WHERE 1=1`;
+    let countQuery = `SELECT COUNT(*) FROM products p WHERE p.is_deleted = FALSE`;
     const countParams = [];
 
     if (search) {
@@ -49,7 +62,7 @@ class Product {
     const total = parseInt(countResult.rows[0].count);
 
     return {
-      data: result.rows,
+      data: this.formatProducts(result.rows),
       pagination: {
         page: parseInt(page),
         limit: parseInt(limit),
@@ -83,21 +96,15 @@ class Product {
     LEFT JOIN categories c ON p.categoryid = c.categoryid
     LEFT JOIN suppliers s ON p.supplierid = s.supplierid
     LEFT JOIN images i ON p.productid = i.productid
-    LEFT JOIN (
-      SELECT productid, SUM(quantity) AS quantity
-      FROM stocks
-      GROUP BY productid
-    ) st ON p.productid = st.productid
-    WHERE p.productid = $1
+    WHERE p.productid = $1 AND p.is_deleted = FALSE
     GROUP BY 
       p.productid,
       c.categoryid,
-      s.supplierid,
-      st.quantity
+      s.supplierid
   `;
 
     const result = await db.query(query, [id]);
-    return result.rows[0];
+    return this.formatProduct(result.rows[0]);
   }
 
 
@@ -135,7 +142,7 @@ class Product {
     ];
 
     const result = await db.query(insertQuery, values);
-    return result.rows[0];
+    return this.formatProduct(result.rows[0]);
   }
 
   // Cập nhật sản phẩm
@@ -166,14 +173,14 @@ class Product {
     `;
 
     const result = await db.query(updateQuery, values);
-    return result.rows[0];
+    return this.formatProduct(result.rows[0]);
   }
 
-  // Xóa sản phẩm
+  // Xóa sản phẩm (soft delete)
   static async delete(id) {
-    const query = 'DELETE FROM products WHERE productid = $1 RETURNING *';
+    const query = 'UPDATE products SET is_deleted = TRUE WHERE productid = $1 RETURNING *';
     const result = await db.query(query, [id]);
-    return result.rows[0];
+    return this.formatProduct(result.rows[0]);
   }
 
   // Lấy sản phẩm theo category
@@ -190,12 +197,7 @@ class Product {
       LEFT JOIN categories c ON p.categoryid = c.categoryid
       LEFT JOIN suppliers s ON p.supplierid = s.supplierid
       LEFT JOIN images i ON p.productid = i.productid AND i.ismain = true
-      LEFT JOIN (
-        SELECT productid, SUM(quantity) as quantity
-        FROM stocks
-        GROUP BY productid
-      ) st ON p.productid = st.productid
-      WHERE p.categoryid = $1
+      WHERE p.categoryid = $1 AND p.is_deleted = FALSE
       ORDER BY p.productid DESC
       LIMIT $2 OFFSET $3
     `;
@@ -203,12 +205,12 @@ class Product {
     const result = await db.query(query, [categoryId, limit, offset]);
 
     // Đếm tổng
-    const countQuery = 'SELECT COUNT(*) FROM products WHERE categoryid = $1';
+    const countQuery = 'SELECT COUNT(*) FROM products WHERE categoryid = $1 AND is_deleted = FALSE';
     const countResult = await db.query(countQuery, [categoryId]);
     const total = parseInt(countResult.rows[0].count);
 
     return {
-      data: result.rows,
+      data: this.formatProducts(result.rows),
       pagination: {
         page: parseInt(page),
         limit: parseInt(limit),
@@ -226,17 +228,12 @@ class Product {
         c.categoryname
       FROM products p
       LEFT JOIN categories c ON p.categoryid = c.categoryid
-      LEFT JOIN (
-        SELECT productid, SUM(quantity) as quantity
-        FROM stocks
-        GROUP BY productid
-      ) st ON p.productid = st.productid
-      WHERE p.supplierid = $1
+      WHERE p.supplierid = $1 AND p.is_deleted = FALSE
       ORDER BY p.name
     `;
 
     const result = await db.query(query, [supplierId]);
-    return result.rows;
+    return this.formatProducts(result.rows);
   }
 
   // Lấy sản phẩm sắp hết hạn
@@ -250,19 +247,15 @@ class Product {
       FROM products p
       LEFT JOIN categories c ON p.categoryid = c.categoryid
       LEFT JOIN suppliers s ON p.supplierid = s.supplierid
-      LEFT JOIN (
-        SELECT productid, SUM(quantity) as quantity
-        FROM stocks
-        GROUP BY productid
-      ) st ON p.productid = st.productid
       WHERE p.expiredate IS NOT NULL 
         AND p.expiredate <= CURRENT_DATE + $1
         AND p.expiredate > CURRENT_DATE
+        AND p.is_deleted = FALSE
       ORDER BY p.expiredate ASC
     `;
 
     const result = await db.query(query, [days]);
-    return result.rows;
+    return this.formatProducts(result.rows);
   }
 
   // Lấy sản phẩm hết hàng hoặc sắp hết
@@ -275,17 +268,12 @@ class Product {
       FROM products p
       LEFT JOIN categories c ON p.categoryid = c.categoryid
       LEFT JOIN suppliers s ON p.supplierid = s.supplierid
-      LEFT JOIN (
-        SELECT productid, SUM(quantity) as quantity
-        FROM stocks
-        GROUP BY productid
-      ) st ON p.productid = st.productid
-      WHERE COALESCE(st.quantity, 0) <= $1
-      ORDER BY st.quantity ASC
+      WHERE p.is_deleted = FALSE
+      ORDER BY p.productid ASC
     `;
 
     const result = await db.query(query, [threshold]);
-    return result.rows;
+    return this.formatProducts(result.rows);
   }
 
   // Thống kê sản phẩm
@@ -296,15 +284,18 @@ class Product {
         COUNT(CASE WHEN expiredate <= CURRENT_DATE THEN 1 END) as expired,
         AVG(price) as average_price
       FROM products p
-      LEFT JOIN (
-        SELECT productid, SUM(quantity) as quantity
-        FROM stocks
-        GROUP BY productid
-      ) st ON p.productid = st.productid
+      WHERE p.is_deleted = FALSE
     `;
 
     const result = await db.query(query);
-    return result.rows[0];
+    const stats = result.rows[0];
+
+    // Format average_price
+    if (stats && stats.average_price) {
+      stats.average_price = parseFloat(stats.average_price);
+    }
+
+    return stats;
   }
 }
 

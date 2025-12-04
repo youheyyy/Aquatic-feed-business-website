@@ -5,13 +5,13 @@ class Order {
   // Tạo đơn hàng mới
   static async create(orderData) {
     const { customerid, orderdate, totalamount, status } = orderData;
-    
+
     const query = `
       INSERT INTO orders (customerid, orderdate, totalamount, status)
       VALUES ($1, $2, $3, $4)
       RETURNING *
     `;
-    
+
     const values = [customerid, orderdate || new Date(), totalamount, status || 'Pending'];
     const result = await db.query(query, values);
     return result.rows[0];
@@ -36,11 +36,12 @@ class Order {
       LEFT JOIN customers c ON o.customerid = c.customerid
       LEFT JOIN users u ON c.userid = u.userid
       LEFT JOIN orderdetails od ON o.orderid = od.orderid
+      WHERE o.is_deleted = FALSE
       GROUP BY o.orderid, c.fullname, c.address, c.city, u.phone, u.email
       ORDER BY o.orderdate DESC
       LIMIT $1 OFFSET $2
     `;
-    
+
     const result = await db.query(query, [limit, offset]);
     return result.rows;
   }
@@ -71,10 +72,10 @@ class Order {
       LEFT JOIN users u ON c.userid = u.userid
       LEFT JOIN orderdetails od ON o.orderid = od.orderid
       LEFT JOIN products p ON od.productid = p.productid
-      WHERE o.orderid = $1
+      WHERE o.orderid = $1 AND o.is_deleted = FALSE
       GROUP BY o.orderid, c.fullname, c.address, c.city, u.phone, u.email, u.username
     `;
-    
+
     const result = await db.query(query, [orderId]);
     return result.rows[0];
   }
@@ -87,11 +88,11 @@ class Order {
         COUNT(od.orderdetailid) as total_items
       FROM orders o
       LEFT JOIN orderdetails od ON o.orderid = od.orderid
-      WHERE o.customerid = $1
+      WHERE o.customerid = $1 AND o.is_deleted = FALSE
       GROUP BY o.orderid
       ORDER BY o.orderdate DESC
     `;
-    
+
     const result = await db.query(query, [customerId]);
     return result.rows;
   }
@@ -134,14 +135,14 @@ class Order {
       WHERE orderid = $2
       RETURNING *
     `;
-    
+
     const result = await db.query(query, [status, orderId]);
     return result.rows[0];
   }
 
-  // Xóa đơn hàng
+  // Xóa đơn hàng (soft delete)
   static async delete(orderId) {
-    const query = 'DELETE FROM orders WHERE orderid = $1 RETURNING *';
+    const query = 'UPDATE orders SET is_deleted = TRUE WHERE orderid = $1 RETURNING *';
     const result = await db.query(query, [orderId]);
     return result.rows[0];
   }
@@ -154,10 +155,11 @@ class Order {
         COUNT(*) as count,
         SUM(totalamount) as total_revenue
       FROM orders
+      WHERE is_deleted = FALSE
       GROUP BY status
       ORDER BY count DESC
     `;
-    
+
     const result = await db.query(query);
     return result.rows;
   }
@@ -172,10 +174,11 @@ class Order {
       FROM orders
       WHERE EXTRACT(YEAR FROM orderdate) = $1
         AND status = 'Completed'
+        AND is_deleted = FALSE
       GROUP BY EXTRACT(MONTH FROM orderdate)
       ORDER BY month
     `;
-    
+
     const result = await db.query(query, [year]);
     return result.rows;
   }
@@ -194,18 +197,18 @@ class Order {
         c.fullname ILIKE $1 OR 
         u.phone ILIKE $1 OR
         CAST(o.orderid AS TEXT) ILIKE $1
-      )
+      ) AND o.is_deleted = FALSE
     `;
-    
+
     const values = [`%${searchTerm}%`];
-    
+
     if (status) {
       query += ` AND o.status = $2`;
       values.push(status);
     }
-    
+
     query += ` ORDER BY o.orderdate DESC`;
-    
+
     const result = await db.query(query, values);
     return result.rows;
   }
