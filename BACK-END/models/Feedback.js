@@ -12,11 +12,15 @@ const Feedback = {
         f.comment,
         f.createat,
         f.updateat,
-        c.fullname as customer_name,
-        p.name as product_name
+        COALESCE(c.fullname, 'Unknown') as customer_name,
+        u.avata as customer_avatar,
+        COALESCE(p.name, 'Unknown Product') as product_name,
+        i.imageurl as product_image
       FROM feedback f
       LEFT JOIN customers c ON f.customerid = c.customerid
+      LEFT JOIN users u ON c.userid = u.userid
       LEFT JOIN products p ON f.productid = p.productid
+      LEFT JOIN images i ON p.productid = i.productid AND i.ismain = true
       ORDER BY f.createat DESC
     `;
     const result = await db.query(query);
@@ -36,11 +40,15 @@ const Feedback = {
         f.updateat,
         c.fullname as customer_name,
         c.email as customer_email,
+        u.avata as customer_avatar,
         p.name as product_name,
-        p.price as product_price
+        p.price as product_price,
+        i.imageurl as product_image
       FROM feedback f
       LEFT JOIN customers c ON f.customerid = c.customerid
+      LEFT JOIN users u ON c.userid = u.userid
       LEFT JOIN products p ON f.productid = p.productid
+      LEFT JOIN images i ON p.productid = i.productid AND i.ismain = true
       WHERE f.feedbackid = $1
     `;
     const result = await db.query(query, [id]);
@@ -59,9 +67,10 @@ const Feedback = {
         f.createat,
         f.updateat,
         p.name as product_name,
-        p.imgproduct as product_image
+        i.imageurl as product_image
       FROM feedback f
       LEFT JOIN products p ON f.productid = p.productid
+      LEFT JOIN images i ON p.productid = i.productid AND i.ismain = true
       WHERE f.customerid = $1
       ORDER BY f.createat DESC
     `;

@@ -64,14 +64,14 @@ const Home: React.FC = () => {
             style={{
               backgroundImage: `linear-gradient(rgba(0, 0, 0, 0.1) 0%, rgba(0, 0, 0, 0.4) 100%), url("https://lh3.googleusercontent.com/aida-public/AB6AXuCrKJ47CyyLxxU-F1nHArxXgOnt8jU7NvU4mTZVBGIhQXnGdJRIignDuIiuMiQwdvGfpLDcQ3wgmzVDG-77KTU6zHC5OA-y05TWlublX3I1ozZd1EG1mMRdtrZWh_2Aci2IsF_UxYrrbkiWGHAfcHJ3OMB9IoeNbFDzuEMyNwyucaqafTKX7ZPAX3r12TMUH9w8YzRwqtIjccJNTdnU3TRdM0FEMLSmW4qH3eAYN6a4CXbmJzzIuAsvjsxgTSFy-l8wbhwWgNy2u0o")`
             }}>
-            <div className="max-w-2xl">
-              <h1 className="text-white text-4xl md:text-5xl font-black mb-4">
+            <div className="max-w-2xl" data-aos="fade-up">
+              <h1 className="text-white text-4xl md:text-5xl font-black mb-4" data-aos="fade-up" data-aos-delay="100">
                 Tối ưu dinh dưỡng tối đa lợi nhuận
               </h1>
-              <p className="text-white text-base md:text-lg mb-6">
+              <p className="text-white text-base md:text-lg mb-6" data-aos="fade-up" data-aos-delay="200">
                 Giải pháp thức ăn thủy sản công nghệ cao, tối ưu hóa tăng trưởng và lợi nhuận.
               </p>
-              <div className="flex flex-wrap gap-3">
+              <div className="flex flex-wrap gap-3" data-aos="fade-up" data-aos-delay="300">
                 <Link
                   to="/product"
                   className="px-5 py-3 bg-[#13ec6d] text-[#0d1b13] font-bold rounded-lg hover:bg-[#0fd960] transition-colors"
@@ -80,7 +80,7 @@ const Home: React.FC = () => {
                 </Link>
                 <Link
                   to="/about"
-                  className="px-5 py-3 bg-white dark:bg-[#102218] text-[#0d1b13] dark:text-white font-bold rounded-lg hover:bg-gray-100 dark:hover:bg-[#1a3328] transition-colors"
+                  className="px-5 py-3 bg-white dark:bg-[#102218] text-[#0d1b13] dark:text-white font-bold rounded-lg hover:bg-[#0fd960] transition-colors"
                 >
                   Tìm Hiểu Thêm
                 </Link>
@@ -93,7 +93,7 @@ const Home: React.FC = () => {
       {/* Featured Products Section */}
       <section className="w-full py-10">
         <div className="max-w-[1280px] mx-auto px-4 lg:px-10">
-          <h2 className="text-[#0d1b13] dark:text-white text-2xl font-bold mb-6">
+          <h2 className="text-[#0d1b13] dark:text-white text-2xl font-bold mb-6" data-aos="fade-up">
             Sản phẩm nổi bật
           </h2>
 
@@ -107,11 +107,13 @@ const Home: React.FC = () => {
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              {featuredProducts.map((product) => (
+              {featuredProducts.map((product, index) => (
                 <Link
                   key={product.productid}
                   to={`/product/${product.productid}`}
                   className="bg-white dark:bg-[#102218]/50 rounded-xl shadow-sm overflow-hidden hover:shadow-md transition-shadow"
+                  data-aos="fade-up"
+                  data-aos-delay={index * 100}
                 >
                   <div
                     className="w-full aspect-[4/3] bg-cover bg-center"
@@ -147,8 +149,9 @@ const Home: React.FC = () => {
               style={{
                 backgroundImage: `url('https://lh3.googleusercontent.com/aida-public/AB6AXuBrAB9RqooHE3q56TG8JZ5ezPM6ZQ38j0WEY-s3LpK77P8Cm4EYCTlXTqLTr3_EvNmT5P7gEgDjP4YAjpg9wT7rx7PbhHlEB6obnVrOUma13apgDVuYeYZHXutezpYprJ2Vod6TUHNZvIliZea0hCHR3idilY9PK3lPz076gaXlbn2Xkp0ve8KjLtAZfJLwdPAaTSnY6C15aGbi1m37nbciGtM6R2s-E7ndSexunlpWyWzrz4PSMBXkqpJpCnp2VGgYVpIn5OZsVmQ')`
               }}
+              data-aos="zoom-in"
             />
-            <div>
+            <div data-aos="fade-left">
               <h2 className="text-[#0d1b13] dark:text-white text-3xl font-bold mb-4">
                 Về Thủy Sản ABC
               </h2>
@@ -157,7 +160,7 @@ const Home: React.FC = () => {
               </p>
               <div className="flex flex-wrap gap-4">
                 {certifications.map((cert, index) => (
-                  <div key={index} className="flex items-center gap-2">
+                  <div key={index} className="flex items-center gap-2" data-aos="fade-up" data-aos-delay={index * 100}>
                     <div className="w-6 h-6 rounded-full bg-[#13ec6d] text-[#0d1b13] flex items-center justify-center font-bold">
                       {cert.icon}
                     </div>
@@ -175,14 +178,14 @@ const Home: React.FC = () => {
       {/* Promotion Section */}
       <section className="w-full py-16">
         <div className="max-w-[1280px] mx-auto px-4 lg:px-10">
-          <div className="bg-[#13ec6d]/10 dark:bg-[#13ec6d]/5 rounded-xl px-10 py-20 text-center">
-            <h2 className="text-[#0d1b13] dark:text-white text-3xl md:text-4xl font-black mb-4 max-w-3xl mx-auto">
+          <div className="bg-[#13ec6d]/10 dark:bg-[#13ec6d]/5 rounded-xl px-10 py-20 text-center" data-aos="fade-up">
+            <h2 className="text-[#0d1b13] dark:text-white text-3xl md:text-4xl font-black mb-4 max-w-3xl mx-auto" data-aos="fade-up" data-aos-delay="100">
               Chương trình khuyến mãi đặc biệt
             </h2>
-            <p className="text-[#0d1b13] dark:text-gray-300 text-base mb-8 max-w-3xl mx-auto">
+            <p className="text-[#0d1b13] dark:text-gray-300 text-base mb-8 max-w-3xl mx-auto" data-aos="fade-up" data-aos-delay="200">
               Nhận ngay ưu đãi giảm giá 10% cho đơn hàng đầu tiên và nhiều chương trình hấp dẫn khác đang chờ bạn khám phá.
             </p>
-            <button className="px-8 py-3 bg-[#13ec6d] text-[#0d1b13] font-bold rounded-lg hover:bg-[#0fd960] transition-colors">
+            <button className="px-8 py-3 bg-[#13ec6d] text-[#0d1b13] font-bold rounded-lg hover:bg-[#0fd960] transition-colors" data-aos="fade-up" data-aos-delay="300">
               Xem Ngay
             </button>
           </div>
@@ -193,19 +196,19 @@ const Home: React.FC = () => {
       <section className="w-full py-16 bg-white dark:bg-[#102218]/30">
         <div className="max-w-[1280px] mx-auto px-4 lg:px-10">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
-            <div className="text-center">
+            <div className="text-center" data-aos="flip-up" data-aos-delay="0">
               <div className="text-4xl font-black text-[#13ec6d] mb-2">20+</div>
               <div className="text-[#0d1b13] dark:text-gray-300 text-sm">Năm Kinh Nghiệm</div>
             </div>
-            <div className="text-center">
+            <div className="text-center" data-aos="flip-up" data-aos-delay="100">
               <div className="text-4xl font-black text-[#13ec6d] mb-2">5000+</div>
               <div className="text-[#0d1b13] dark:text-gray-300 text-sm">Khách Hàng</div>
             </div>
-            <div className="text-center">
+            <div className="text-center" data-aos="flip-up" data-aos-delay="200">
               <div className="text-4xl font-black text-[#13ec6d] mb-2">{featuredProducts.length > 0 ? `${featuredProducts.length}+` : '50+'}</div>
               <div className="text-[#0d1b13] dark:text-gray-300 text-sm">Sản Phẩm</div>
             </div>
-            <div className="text-center">
+            <div className="text-center" data-aos="flip-up" data-aos-delay="300">
               <div className="text-4xl font-black text-[#13ec6d] mb-2">100%</div>
               <div className="text-[#0d1b13] dark:text-gray-300 text-sm">Hài Lòng</div>
             </div>

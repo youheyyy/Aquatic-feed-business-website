@@ -7,6 +7,33 @@ import Swal from 'sweetalert2';
 import withReactContent from 'sweetalert2-react-content';
 
 const MySwal = withReactContent(Swal);
+const API_URL = 'http://localhost:5000';
+
+// Helper function to get full avatar URL
+const getAvatarUrl = (avata: string | null | undefined) => {
+  if (!avata) return null;
+
+  console.log('🖼️ Avatar from DB:', avata);
+
+  // If avata already starts with http, return as is (external URL)
+  if (avata.startsWith('http')) {
+    console.log('✅ Using external URL');
+    return avata;
+  }
+
+  // Handle paths that start with /uploads or uploads
+  if (avata.startsWith('/uploads') || avata.startsWith('uploads')) {
+    const cleanPath = avata.startsWith('/') ? avata : `/${avata}`;
+    const fullUrl = `${API_URL}${cleanPath}`;
+    console.log('✅ Using uploads folder:', fullUrl);
+    return fullUrl;
+  }
+
+  // Default: prepend API URL
+  const fullUrl = `${API_URL}${avata.startsWith('/') ? '' : '/'}${avata}`;
+  console.log('✅ Using default path:', fullUrl);
+  return fullUrl;
+};
 
 const EmployeeList: React.FC = () => {
   // Danh sách vị trí cho công ty thức ăn thủy sản
@@ -49,6 +76,7 @@ const EmployeeList: React.FC = () => {
       setLoading(true);
       setError('');
       const data = await employeeService.getAllEmployees();
+      console.log('📋 Employees data:', data);
       // Sắp xếp theo employeeid tăng dần để hiển thị theo thứ tự
       const sortedData = data.sort((a, b) => a.employeeid - b.employeeid);
       setEmployees(sortedData);
@@ -359,8 +387,6 @@ const EmployeeList: React.FC = () => {
                 <th className="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Giới tính</th>
                 <th className="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Số điện thoại</th>
                 <th className="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Email</th>
-                <th className="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Tên tài khoản</th>
-                <th className="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Role</th>
                 <th className="px-6 py-4 text-center text-xs font-semibold text-gray-600 uppercase tracking-wider">Hành động</th>
               </tr>
             </thead>
@@ -371,7 +397,32 @@ const EmployeeList: React.FC = () => {
                     #{emp.employeeid}
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
-                    <div className="text-sm font-medium text-gray-900">{emp.fullname}</div>
+                    <div className="flex items-center">
+                      <div className="h-10 w-10 flex-shrink-0">
+                        {emp.avata ? (
+                          <img
+                            src={getAvatarUrl(emp.avata) || ''}
+                            alt={emp.fullname}
+                            className="h-10 w-10 rounded-full object-cover"
+                            onError={(e) => {
+                              e.currentTarget.style.display = 'none';
+                              (e.currentTarget.nextElementSibling as HTMLElement).style.display = 'flex';
+                            }}
+                          />
+                        ) : null}
+                        <div
+                          className="h-10 w-10 rounded-full bg-blue-100 flex items-center justify-center"
+                          style={{ display: emp.avata ? 'none' : 'flex' }}
+                        >
+                          <span className="text-blue-600 font-semibold text-sm">
+                            {emp.fullname?.charAt(0).toUpperCase()}
+                          </span>
+                        </div>
+                      </div>
+                      <div className="ml-3">
+                        <div className="text-sm font-medium text-gray-900">{emp.fullname}</div>
+                      </div>
+                    </div>
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
                     <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
@@ -389,15 +440,6 @@ const EmployeeList: React.FC = () => {
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
                     {emp.email || 'N/A'}
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
-                    {emp.username || 'N/A'}
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap">
-                    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${emp.rolename === 'Admin' ? 'bg-purple-100 text-purple-800' : 'bg-gray-100 text-gray-800'
-                      }`}>
-                      {emp.rolename || 'N/A'}
-                    </span>
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap text-center">
                     <div className="flex items-center justify-center gap-2">
@@ -440,76 +482,89 @@ const EmployeeList: React.FC = () => {
 
       {/* View Modal */}
       {viewModalOpen && selectedEmployee && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
-            {/* Modal Header */}
-            <div className="sticky top-0 bg-gradient-to-r from-blue-600 to-blue-700 text-white px-6 py-4 flex items-center justify-between rounded-t-xl">
-              <div className="flex items-center gap-3">
-                <Eye size={24} />
-                <h2 className="text-xl font-bold">Chi tiết nhân viên</h2>
-              </div>
-              <button
-                onClick={() => setViewModalOpen(false)}
-                className="p-1 hover:bg-blue-500 rounded-lg transition-colors"
-              >
-                <X size={24} />
+        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0, 0, 0, 0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '20px' }} onClick={() => setViewModalOpen(false)}>
+          <div style={{ backgroundColor: 'white', borderRadius: '12px', padding: '24px', maxWidth: '700px', width: '100%', maxHeight: '90vh', overflowY: 'auto' }} onClick={(e) => e.stopPropagation()}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
+              <h2 style={{ fontSize: '20px', fontWeight: 'bold', color: '#1f2937', margin: 0 }}>Chi Tiết Nhân Viên</h2>
+              <button onClick={() => setViewModalOpen(false)} style={{ padding: '8px', backgroundColor: '#f3f4f6', border: 'none', borderRadius: '6px', cursor: 'pointer' }}>
+                <X size={20} color="#6b7280" />
               </button>
             </div>
 
-            {/* Modal Body */}
-            <div className="p-6 space-y-6">
-              <div className="grid grid-cols-2 gap-6">
-                <div className="space-y-2">
-                  <label className="text-sm font-semibold text-gray-500 uppercase tracking-wide">Mã NV</label>
-                  <p className="text-lg font-medium text-gray-900">#{selectedEmployee.employeeid}</p>
+            <div style={{ display: 'flex', gap: '20px', marginBottom: '20px' }}>
+              <div style={{ width: '150px', height: '150px', backgroundColor: '#f3f4f6', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', flexShrink: 0 }}>
+                {selectedEmployee.avata ? (
+                  <img
+                    src={getAvatarUrl(selectedEmployee.avata) || ''}
+                    alt={selectedEmployee.fullname}
+                    style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                    onError={(e) => {
+                      e.currentTarget.style.display = 'none';
+                      if (e.currentTarget.nextElementSibling) {
+                        (e.currentTarget.nextElementSibling as HTMLElement).style.display = 'flex';
+                      }
+                    }}
+                  />
+                ) : null}
+                <div
+                  style={{ width: '100%', height: '100%', backgroundColor: '#dbeafe', display: selectedEmployee.avata ? 'none' : 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '48px', fontWeight: 'bold', color: '#2563eb' }}
+                >
+                  {selectedEmployee.fullname?.charAt(0).toUpperCase()}
                 </div>
-                <div className="space-y-2">
-                  <label className="text-sm font-semibold text-gray-500 uppercase tracking-wide">Tên tài khoản</label>
-                  <p className="text-lg font-medium text-gray-900">{selectedEmployee.username || 'N/A'}</p>
+              </div>
+              <div style={{ flex: 1 }}>
+                <h3 style={{ fontSize: '24px', fontWeight: 'bold', color: '#1f2937', marginBottom: '8px' }}>{selectedEmployee.fullname}</h3>
+                <div style={{ fontSize: '14px', color: '#6b7280', marginBottom: '4px' }}>ID: #{selectedEmployee.employeeid}</div>
+                <div style={{ fontSize: '14px', color: '#6b7280', marginBottom: '12px' }}>Username: {selectedEmployee.username || 'N/A'}</div>
+                <div style={{ display: 'inline-block', padding: '6px 12px', backgroundColor: '#eff6ff', color: '#2563eb', borderRadius: '6px', fontSize: '13px', fontWeight: 500, marginRight: '8px' }}>
+                  {selectedEmployee.position}
                 </div>
-                <div className="space-y-2 col-span-2">
-                  <label className="text-sm font-semibold text-gray-500 uppercase tracking-wide">Họ và tên</label>
-                  <p className="text-lg font-medium text-gray-900">{selectedEmployee.fullname}</p>
+                <span style={{ display: 'inline-block', padding: '6px 12px', backgroundColor: selectedEmployee.rolename === 'Admin' ? '#f3e8ff' : '#f3f4f6', color: selectedEmployee.rolename === 'Admin' ? '#7c3aed' : '#6b7280', borderRadius: '6px', fontSize: '13px', fontWeight: 500 }}>
+                  {selectedEmployee.rolename || 'N/A'}
+                </span>
+              </div>
+            </div>
+
+            <div style={{ borderTop: '1px solid #e5e7eb', paddingTop: '20px' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '16px' }}>
+                <div>
+                  <div style={{ fontSize: '13px', color: '#6b7280', marginBottom: '4px' }}>Vị trí</div>
+                  <div style={{ fontSize: '15px', fontWeight: 500, color: '#1f2937' }}>{selectedEmployee.position || 'N/A'}</div>
                 </div>
-                <div className="space-y-2">
-                  <label className="text-sm font-semibold text-gray-500 uppercase tracking-wide">Vị trí</label>
-                  <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-blue-100 text-blue-800">
-                    {selectedEmployee.position}
-                  </span>
+                <div>
+                  <div style={{ fontSize: '13px', color: '#6b7280', marginBottom: '4px' }}>Giới tính</div>
+                  <div style={{ fontSize: '15px', fontWeight: 500, color: '#1f2937' }}>{selectedEmployee.gender || 'N/A'}</div>
                 </div>
-                <div className="space-y-2">
-                  <label className="text-sm font-semibold text-gray-500 uppercase tracking-wide">Lương</label>
-                  <p className="text-lg font-medium text-green-600">
-                    {selectedEmployee.salary ? new Intl.NumberFormat('vi-VN').format(selectedEmployee.salary) : 'N/A'} ₫
-                  </p>
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '16px' }}>
+                <div>
+                  <div style={{ fontSize: '13px', color: '#6b7280', marginBottom: '4px' }}>Lương</div>
+                  <div style={{ fontSize: '20px', fontWeight: 'bold', color: '#16a34a' }}>
+                    {selectedEmployee.salary ? new Intl.NumberFormat('vi-VN').format(selectedEmployee.salary) : 'N/A'} VNĐ
+                  </div>
                 </div>
-                <div className="space-y-2">
-                  <label className="text-sm font-semibold text-gray-500 uppercase tracking-wide">Giới tính</label>
-                  <p className="text-lg font-medium text-gray-900">{selectedEmployee.gender || 'N/A'}</p>
+                <div>
+                  <div style={{ fontSize: '13px', color: '#6b7280', marginBottom: '4px' }}>Role</div>
+                  <div style={{ fontSize: '15px', fontWeight: 500, color: '#1f2937' }}>{selectedEmployee.rolename || 'N/A'}</div>
                 </div>
-                <div className="space-y-2">
-                  <label className="text-sm font-semibold text-gray-500 uppercase tracking-wide">Số điện thoại</label>
-                  <p className="text-lg font-medium text-gray-900">{selectedEmployee.phone || 'N/A'}</p>
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '16px' }}>
+                <div>
+                  <div style={{ fontSize: '13px', color: '#6b7280', marginBottom: '4px' }}>Số điện thoại</div>
+                  <div style={{ fontSize: '15px', fontWeight: 500, color: '#1f2937' }}>{selectedEmployee.phone || 'N/A'}</div>
                 </div>
-                <div className="space-y-2 col-span-2">
-                  <label className="text-sm font-semibold text-gray-500 uppercase tracking-wide">Email</label>
-                  <p className="text-lg font-medium text-gray-900">{selectedEmployee.email || 'N/A'}</p>
-                </div>
-                <div className="space-y-2">
-                  <label className="text-sm font-semibold text-gray-500 uppercase tracking-wide">Role</label>
-                  <span className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-medium ${selectedEmployee.rolename === 'Admin' ? 'bg-purple-100 text-purple-800' : 'bg-gray-100 text-gray-800'}`}>
-                    {selectedEmployee.rolename || 'N/A'}
-                  </span>
+                <div>
+                  <div style={{ fontSize: '13px', color: '#6b7280', marginBottom: '4px' }}>Email</div>
+                  <div style={{ fontSize: '15px', fontWeight: 500, color: '#1f2937' }}>{selectedEmployee.email || 'N/A'}</div>
                 </div>
               </div>
             </div>
 
-            {/* Modal Footer */}
-            <div className="bg-gray-50 px-6 py-4 flex justify-end rounded-b-xl border-t">
-              <button
-                onClick={() => setViewModalOpen(false)}
-                className="px-6 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors font-medium"
-              >
+            <div style={{ display: 'flex', justifyContent: 'flex-end', borderTop: '1px solid #e5e7eb', paddingTop: '16px' }}>
+              <button onClick={() => setViewModalOpen(false)}
+                style={{ padding: '10px 20px', backgroundColor: '#2563eb', color: 'white', border: 'none', borderRadius: '8px', cursor: 'pointer', fontSize: '14px', fontWeight: 500 }}>
                 Đóng
               </button>
             </div>
@@ -517,128 +572,106 @@ const EmployeeList: React.FC = () => {
         </div>
       )}
 
+
       {/* Edit Modal */}
       {editModalOpen && selectedEmployee && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
-            {/* Modal Header */}
-            <div className="sticky top-0 bg-gradient-to-r from-green-600 to-green-700 text-white px-6 py-4 flex items-center justify-between rounded-t-xl">
-              <div className="flex items-center gap-3">
-                <Edit2 size={24} />
-                <h2 className="text-xl font-bold">Chỉnh sửa nhân viên</h2>
-              </div>
-              <button
-                onClick={() => setEditModalOpen(false)}
-                className="p-1 hover:bg-green-500 rounded-lg transition-colors"
-              >
-                <X size={24} />
-              </button>
+        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0, 0, 0, 0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '20px' }} onClick={() => setEditModalOpen(false)}>
+          <div style={{ backgroundColor: 'white', borderRadius: '12px', padding: '24px', maxWidth: '600px', width: '100%', maxHeight: '90vh', overflowY: 'auto' }} onClick={(e) => e.stopPropagation()}>
+            <h2 style={{ fontSize: '20px', fontWeight: 'bold', marginBottom: '20px', color: '#1f2937' }}>Chỉnh Sửa Nhân Viên</h2>
+
+            <div style={{ marginBottom: '16px' }}>
+              <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: 500, color: '#374151' }}>Họ và tên *</label>
+              <input
+                type="text"
+                value={editFormData.fullname || ''}
+                onChange={(e) => setEditFormData({ ...editFormData, fullname: e.target.value })}
+                style={{ width: '100%', padding: '10px', border: '1px solid #e5e7eb', borderRadius: '8px', fontSize: '14px' }}
+                placeholder="Nhập họ và tên"
+              />
             </div>
 
-            {/* Modal Body */}
-            <div className="p-6 space-y-4">
-              <div className="grid grid-cols-2 gap-4">
-                <div className="col-span-2 space-y-2">
-                  <label className="text-sm font-medium text-gray-700">Họ và tên *</label>
-                  <input
-                    type="text"
-                    value={editFormData.fullname || ''}
-                    onChange={(e) => setEditFormData({ ...editFormData, fullname: e.target.value })}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent outline-none"
-                    placeholder="Nhập họ và tên"
-                  />
-                </div>
-                <div className="space-y-2">
-                  <label className="text-sm font-medium text-gray-700">Vị trí *</label>
-                  <select
-                    value={editFormData.position || ''}
-                    onChange={(e) => setEditFormData({ ...editFormData, position: e.target.value })}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent outline-none"
-                  >
-                    <option value="">Chọn vị trí</option>
-                    {POSITIONS.map((pos) => (
-                      <option key={pos} value={pos}>{pos}</option>
-                    ))}
-                  </select>
-                </div>
-                <div className="space-y-2">
-                  <label className="text-sm font-medium text-gray-700">Lương</label>
-                  <div className="relative">
-                    <input
-                      type="number"
-                      value={editFormData.salary || ''}
-                      onChange={(e) => setEditFormData({ ...editFormData, salary: Number(e.target.value) })}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent outline-none"
-                      placeholder="Nhập lương"
-                    />
-                    {editFormData.salary && (
-                      <div className="mt-1 text-xs text-gray-500">
-                        Hiển thị: {new Intl.NumberFormat('vi-VN').format(editFormData.salary)} ₫
-                      </div>
-                    )}
-                  </div>
-                </div>
-                <div className="space-y-2">
-                  <label className="text-sm font-medium text-gray-700">Giới tính</label>
-                  <select
-                    value={editFormData.gender || ''}
-                    onChange={(e) => setEditFormData({ ...editFormData, gender: e.target.value })}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent outline-none"
-                  >
-                    <option value="">Chọn giới tính</option>
-                    <option value="Nam">Nam</option>
-                    <option value="Nữ">Nữ</option>
-                    <option value="Khác">Khác</option>
-                  </select>
-                </div>
-                <div className="space-y-2">
-                  <label className="text-sm font-medium text-gray-700">Số điện thoại</label>
-                  <input
-                    type="tel"
-                    value={editFormData.phone || ''}
-                    onChange={(e) => setEditFormData({ ...editFormData, phone: e.target.value })}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent outline-none"
-                    placeholder="Nhập số điện thoại"
-                  />
-                </div>
-                <div className="col-span-2 space-y-2">
-                  <label className="text-sm font-medium text-gray-700">Email</label>
-                  <input
-                    type="email"
-                    value={editFormData.email || ''}
-                    onChange={(e) => setEditFormData({ ...editFormData, email: e.target.value })}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent outline-none"
-                    placeholder="Nhập email"
-                  />
-                </div>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '16px' }}>
+              <div>
+                <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: 500, color: '#374151' }}>Vị trí *</label>
+                <select
+                  value={editFormData.position || ''}
+                  onChange={(e) => setEditFormData({ ...editFormData, position: e.target.value })}
+                  style={{ width: '100%', padding: '10px', border: '1px solid #e5e7eb', borderRadius: '8px', fontSize: '14px', backgroundColor: 'white' }}
+                >
+                  <option value="">Chọn vị trí</option>
+                  {POSITIONS.map((pos) => (
+                    <option key={pos} value={pos}>{pos}</option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: 500, color: '#374151' }}>Giới tính</label>
+                <select
+                  value={editFormData.gender || ''}
+                  onChange={(e) => setEditFormData({ ...editFormData, gender: e.target.value })}
+                  style={{ width: '100%', padding: '10px', border: '1px solid #e5e7eb', borderRadius: '8px', fontSize: '14px', backgroundColor: 'white' }}
+                >
+                  <option value="">Chọn giới tính</option>
+                  <option value="Nam">Nam</option>
+                  <option value="Nữ">Nữ</option>
+                  <option value="Khác">Khác</option>
+                </select>
               </div>
             </div>
 
-            {/* Modal Footer */}
-            <div className="bg-gray-50 px-6 py-4 flex justify-end gap-3 rounded-b-xl border-t">
+            <div style={{ marginBottom: '16px' }}>
+              <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: 500, color: '#374151' }}>Lương</label>
+              <input
+                type="number"
+                value={editFormData.salary || ''}
+                onChange={(e) => setEditFormData({ ...editFormData, salary: Number(e.target.value) })}
+                style={{ width: '100%', padding: '10px', border: '1px solid #e5e7eb', borderRadius: '8px', fontSize: '14px' }}
+                placeholder="Nhập lương"
+              />
+              {editFormData.salary && (
+                <div style={{ marginTop: '4px', fontSize: '12px', color: '#6b7280' }}>
+                  Hiển thị: {new Intl.NumberFormat('vi-VN').format(editFormData.salary)} ₫
+                </div>
+              )}
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '16px' }}>
+              <div>
+                <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: 500, color: '#374151' }}>Số điện thoại</label>
+                <input
+                  type="tel"
+                  value={editFormData.phone || ''}
+                  onChange={(e) => setEditFormData({ ...editFormData, phone: e.target.value })}
+                  style={{ width: '100%', padding: '10px', border: '1px solid #e5e7eb', borderRadius: '8px', fontSize: '14px' }}
+                  placeholder="Nhập số điện thoại"
+                />
+              </div>
+              <div>
+                <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: 500, color: '#374151' }}>Email</label>
+                <input
+                  type="email"
+                  value={editFormData.email || ''}
+                  onChange={(e) => setEditFormData({ ...editFormData, email: e.target.value })}
+                  style={{ width: '100%', padding: '10px', border: '1px solid #e5e7eb', borderRadius: '8px', fontSize: '14px' }}
+                  placeholder="Nhập email"
+                />
+              </div>
+            </div>
+
+            <div style={{ display: 'flex', gap: '12px', justifyContent: 'flex-end' }}>
               <button
                 onClick={() => setEditModalOpen(false)}
-                className="px-6 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors font-medium"
                 disabled={saving}
+                style={{ padding: '10px 20px', backgroundColor: 'white', border: '1px solid #e5e7eb', borderRadius: '8px', cursor: saving ? 'not-allowed' : 'pointer', fontSize: '14px', fontWeight: 500, opacity: saving ? 0.6 : 1 }}
               >
                 Hủy
               </button>
               <button
                 onClick={handleSaveEdit}
                 disabled={saving}
-                className="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors font-medium flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                style={{ padding: '10px 20px', backgroundColor: '#2563eb', color: 'white', border: 'none', borderRadius: '8px', cursor: saving ? 'not-allowed' : 'pointer', fontSize: '14px', fontWeight: 500, opacity: saving ? 0.6 : 1 }}
               >
-                {saving ? (
-                  <>
-                    <div className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent"></div>
-                    Đang lưu...
-                  </>
-                ) : (
-                  <>
-                    <Save size={18} />
-                    Lưu thay đổi
-                  </>
-                )}
+                {saving ? 'Đang lưu...' : 'Cập Nhật'}
               </button>
             </div>
           </div>

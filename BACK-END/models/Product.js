@@ -1,4 +1,3 @@
-// models/Product.js
 const db = require('../config/database');
 
 class Product {
@@ -8,6 +7,8 @@ class Product {
 
     return {
       ...product,
+      // Map productid -> product_id cho frontend
+      product_id: product.productid,
       // Chuyển đổi price từ numeric sang number
       price: product.price ? parseFloat(product.price) : null,
       // Chuyển đổi weight từ numeric sang number nếu có
@@ -29,11 +30,16 @@ class Product {
         p.*,
         c.categoryname,
         s.name as suppliername,
-        i.imageurl
+        (
+          SELECT imageurl 
+          FROM images 
+          WHERE productid = p.productid 
+          ORDER BY ismain DESC, imageid ASC 
+          LIMIT 1
+        ) as imageurl
       FROM products p
       LEFT JOIN categories c ON p.categoryid = c.categoryid
       LEFT JOIN suppliers s ON p.supplierid = s.supplierid
-      LEFT JOIN images i ON p.productid = i.productid AND i.ismain = true
       WHERE p.is_deleted = FALSE
     `;
 
@@ -192,11 +198,16 @@ class Product {
         p.*,
         c.categoryname,
         s.name as suppliername,
-        i.imageurl
+        (
+          SELECT imageurl 
+          FROM images 
+          WHERE productid = p.productid 
+          ORDER BY ismain DESC, imageid ASC 
+          LIMIT 1
+        ) as imageurl
       FROM products p
       LEFT JOIN categories c ON p.categoryid = c.categoryid
       LEFT JOIN suppliers s ON p.supplierid = s.supplierid
-      LEFT JOIN images i ON p.productid = i.productid AND i.ismain = true
       WHERE p.categoryid = $1 AND p.is_deleted = FALSE
       ORDER BY p.productid DESC
       LIMIT $2 OFFSET $3
@@ -273,6 +284,39 @@ class Product {
     `;
 
     const result = await db.query(query, [threshold]);
+    return this.formatProducts(result.rows);
+  }
+
+  // Tìm kiếm sản phẩm theo từ khóa (cho chatbot)
+  static async search(searchQuery, limit = 10) {
+    const query = `
+      SELECT 
+        p.*,
+        c.categoryname as category_name,
+        s.name as suppliername,
+        (
+          SELECT imageurl 
+          FROM images 
+          WHERE productid = p.productid 
+          ORDER BY ismain DESC, imageid ASC 
+          LIMIT 1
+        ) as image
+      FROM products p
+      LEFT JOIN categories c ON p.categoryid = c.categoryid
+      LEFT JOIN suppliers s ON p.supplierid = s.supplierid
+      WHERE p.is_deleted = FALSE
+        AND (p.name ILIKE $1 OR p.description ILIKE $1 OR c.categoryname ILIKE $1)
+      ORDER BY 
+        CASE 
+          WHEN p.name ILIKE $1 THEN 1
+          WHEN c.categoryname ILIKE $1 THEN 2
+          ELSE 3
+        END,
+        p.productid DESC
+      LIMIT $2
+    `;
+
+    const result = await db.query(query, [`%${searchQuery}%`, limit]);
     return this.formatProducts(result.rows);
   }
 

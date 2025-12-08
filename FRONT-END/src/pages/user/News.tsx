@@ -90,7 +90,7 @@ const NewsPage: React.FC = () => {
                     </div>
 
                     {/* Featured Post */}
-                    <div className="mt-8">
+                    <div className="mt-8" data-aos="zoom-in">
                         <div
                             className="bg-cover bg-center flex flex-col items-stretch justify-end rounded-xl overflow-hidden group relative min-h-[300px] md:min-h-[400px]"
                             style={{
@@ -125,8 +125,8 @@ const NewsPage: React.FC = () => {
                                             key={cat.id}
                                             onClick={() => setSelectedCategory(cat.id)}
                                             className={`flex h-9 shrink-0 items-center justify-center gap-x-2 rounded-full px-4 transition-colors ${selectedCategory === cat.id
-                                                    ? 'bg-blue-600 text-white'
-                                                    : 'bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-700'
+                                                ? 'bg-blue-600 text-white'
+                                                : 'bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-700'
                                                 }`}
                                         >
                                             <p className="text-sm font-medium leading-normal">{cat.label}</p>
@@ -137,8 +137,8 @@ const NewsPage: React.FC = () => {
 
                             {/* Articles Grid */}
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mt-8">
-                                {articles.map((article) => (
-                                    <div key={article.id} className="flex flex-col gap-4 group cursor-pointer">
+                                {articles.map((article, index) => (
+                                    <div key={article.id} className="flex flex-col gap-4 group cursor-pointer" data-aos="fade-up" data-aos-delay={index * 100}>
                                         <div className="overflow-hidden rounded-lg">
                                             <img
                                                 className="aspect-video w-full object-cover transition-transform duration-300 group-hover:scale-105"
@@ -170,8 +170,8 @@ const NewsPage: React.FC = () => {
                                         key={page}
                                         onClick={() => setCurrentPage(page)}
                                         className={`flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg transition-colors ${currentPage === page
-                                                ? 'bg-blue-600 text-white font-bold'
-                                                : 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-700 font-medium'
+                                            ? 'bg-blue-600 text-white font-bold'
+                                            : 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-700 font-medium'
                                             }`}
                                     >
                                         {page}
@@ -187,7 +187,7 @@ const NewsPage: React.FC = () => {
                         </div>
 
                         {/* Sidebar */}
-                        <aside className="lg:col-span-4 space-y-8">
+                        <aside className="lg:col-span-4 space-y-8" data-aos="fade-left">
                             {/* Search Bar */}
                             <div className="w-full">
                                 <h3 className="text-xl font-bold mb-4 font-serif text-slate-900 dark:text-slate-50">

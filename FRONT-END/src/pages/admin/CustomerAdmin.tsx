@@ -53,8 +53,19 @@ const CustomerList: React.FC = () => {
         setCustomers([]);
       }
     } catch (err: any) {
-      setError(err.message || 'Lỗi khi tải danh sách khách hàng');
+      const errorMessage = err.message || 'Lỗi khi tải danh sách khách hàng';
+      setError(errorMessage);
       setCustomers([]);
+      MySwal.fire({
+        icon: 'error',
+        title: 'Lỗi!',
+        text: errorMessage,
+        confirmButtonColor: '#ef4444',
+        heightAuto: false,
+        customClass: {
+          popup: 'animate__animated animate__shakeX'
+        }
+      });
     } finally {
       setLoading(false);
     }
@@ -75,8 +86,19 @@ const CustomerList: React.FC = () => {
         setCustomers([]);
       }
     } catch (err: any) {
-      setError(err.message || 'Lỗi khi tìm kiếm');
+      const errorMessage = err.message || 'Lỗi khi tìm kiếm';
+      setError(errorMessage);
       setCustomers([]);
+      MySwal.fire({
+        icon: 'error',
+        title: 'Lỗi tìm kiếm!',
+        text: errorMessage,
+        confirmButtonColor: '#ef4444',
+        heightAuto: false,
+        customClass: {
+          popup: 'animate__animated animate__shakeX'
+        }
+      });
     } finally {
       setLoading(false);
     }
@@ -129,6 +151,19 @@ const CustomerList: React.FC = () => {
     if (!selectedCustomer) return;
 
     try {
+      // Show loading notification
+      MySwal.fire({
+        title: 'Đang cập nhật...',
+        text: 'Vui lòng đợi',
+        allowOutsideClick: false,
+        allowEscapeKey: false,
+        showConfirmButton: false,
+        heightAuto: false,
+        didOpen: () => {
+          MySwal.showLoading();
+        }
+      });
+
       const response = await customerService.updateCustomer(selectedCustomer.customerid, {
         fullName: editForm.fullname,
         address: editForm.address,
@@ -136,28 +171,97 @@ const CustomerList: React.FC = () => {
       });
 
       if (response.success) {
-        alert('Cập nhật thông tin khách hàng thành công');
+        await MySwal.fire({
+          icon: 'success',
+          title: 'Thành công!',
+          text: 'Cập nhật thông tin khách hàng thành công',
+          confirmButtonColor: '#10b981',
+          timer: 2000,
+          timerProgressBar: true,
+          showConfirmButton: false,
+          heightAuto: false,
+          customClass: {
+            popup: 'animate__animated animate__bounceIn'
+          }
+        });
         setShowEditModal(false);
         fetchCustomers();
       }
     } catch (err: any) {
-      alert(err.response?.data?.message || 'Lỗi khi cập nhật thông tin khách hàng');
+      MySwal.fire({
+        icon: 'error',
+        title: 'Lỗi!',
+        text: err.response?.data?.message || 'Lỗi khi cập nhật thông tin khách hàng',
+        confirmButtonColor: '#ef4444',
+        heightAuto: false,
+        customClass: {
+          popup: 'animate__animated animate__shakeX'
+        }
+      });
     }
   };
 
   const handleDelete = async (id: number) => {
-    if (!window.confirm('Bạn có chắc chắn muốn xóa khách hàng này?')) {
-      return;
-    }
+    const result = await MySwal.fire({
+      title: 'Xác nhận xóa',
+      html: 'Bạn có chắc chắn muốn xóa khách hàng này?<br><small style="color: #dc2626;">Hành động này không thể hoàn tác!</small>',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#ef4444',
+      cancelButtonColor: '#6b7280',
+      confirmButtonText: 'Xóa',
+      cancelButtonText: 'Hủy',
+      reverseButtons: false,  // Hủy bên trái, Xóa bên phải
+      heightAuto: false,
+      customClass: {
+        popup: 'animate__animated animate__fadeInDown'
+      }
+    });
+
+    if (!result.isConfirmed) return;
 
     try {
+      // Show loading notification
+      MySwal.fire({
+        title: 'Đang xóa...',
+        text: 'Vui lòng đợi',
+        allowOutsideClick: false,
+        allowEscapeKey: false,
+        showConfirmButton: false,
+        heightAuto: false,
+        didOpen: () => {
+          MySwal.showLoading();
+        }
+      });
+
       const response = await customerService.deleteCustomer(id);
       if (response.success) {
-        alert('Xóa khách hàng thành công');
+        await MySwal.fire({
+          icon: 'success',
+          title: 'Đã xóa!',
+          text: 'Xóa khách hàng thành công',
+          confirmButtonColor: '#10b981',
+          timer: 2000,
+          timerProgressBar: true,
+          showConfirmButton: false,
+          heightAuto: false,
+          customClass: {
+            popup: 'animate__animated animate__fadeInUp'
+          }
+        });
         fetchCustomers();
       }
     } catch (err: any) {
-      alert(err.response?.data?.message || 'Lỗi khi xóa khách hàng');
+      MySwal.fire({
+        icon: 'error',
+        title: 'Lỗi!',
+        text: err.response?.data?.message || 'Lỗi khi xóa khách hàng',
+        confirmButtonColor: '#ef4444',
+        heightAuto: false,
+        customClass: {
+          popup: 'animate__animated animate__shakeX'
+        }
+      });
     }
   };
 
@@ -335,185 +439,185 @@ const CustomerList: React.FC = () => {
       </div>
 
       {/* View Customer Modal */}
+
       {showViewModal && selectedCustomer && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-lg shadow-xl max-w-4xl w-full max-h-[90vh] overflow-y-auto">
-            {/* Modal Header */}
-            <div className="sticky top-0 bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between">
-              <h2 className="text-xl font-bold text-gray-900">Chi tiết khách hàng</h2>
-              <button
-                onClick={() => setShowViewModal(false)}
-                className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
-              >
-                <X size={20} />
+        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0, 0, 0, 0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '20px' }} onClick={() => setShowViewModal(false)}>
+          <div style={{ backgroundColor: 'white', borderRadius: '12px', padding: '24px', maxWidth: '700px', width: '100%', maxHeight: '90vh', overflowY: 'auto' }} onClick={(e) => e.stopPropagation()}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
+              <h2 style={{ fontSize: '20px', fontWeight: 'bold', color: '#1f2937', margin: 0 }}>Chi Tiết Khách Hàng</h2>
+              <button onClick={() => setShowViewModal(false)} style={{ padding: '8px', backgroundColor: '#f3f4f6', border: 'none', borderRadius: '6px', cursor: 'pointer' }}>
+                <X size={20} color="#6b7280" />
               </button>
             </div>
 
-            {/* Modal Body */}
-            <div className="p-6 space-y-6">
-              {modalLoading ? (
-                <div className="flex items-center justify-center py-12">
-                  <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
-                </div>
-              ) : (
-                <>
-                  {/* Customer Info */}
-                  <div className="bg-gray-50 rounded-lg p-6">
-                    <h3 className="text-lg font-semibold text-gray-900 mb-4">Thông tin cơ bản</h3>
-
-                    {/* Avatar Display */}
-                    <div className="flex justify-center mb-6">
-                      {selectedCustomer.avata ? (
-                        <img
-                          src={getAvatarUrl(selectedCustomer.avata) || ''}
-                          alt={selectedCustomer.fullname}
-                          className="h-24 w-24 rounded-full object-cover border-4 border-white shadow-lg"
-                          onError={(e) => {
-                            e.currentTarget.style.display = 'none';
+            {modalLoading ? (
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '48px 0' }}>
+                <div style={{ width: '48px', height: '48px', border: '2px solid #e5e7eb', borderTop: '2px solid #2563eb', borderRadius: '50%', animation: 'spin 1s linear infinite' }}></div>
+              </div>
+            ) : (
+              <>
+                <div style={{ display: 'flex', gap: '20px', marginBottom: '20px' }}>
+                  <div style={{ width: '200px', height: '200px', backgroundColor: '#f3f4f6', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', flexShrink: 0 }}>
+                    {selectedCustomer.avata ? (
+                      <img
+                        src={getAvatarUrl(selectedCustomer.avata) || ''}
+                        alt={selectedCustomer.fullname}
+                        style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                        onError={(e) => {
+                          e.currentTarget.style.display = 'none';
+                          if (e.currentTarget.nextElementSibling) {
                             (e.currentTarget.nextElementSibling as HTMLElement).style.display = 'flex';
-                          }}
-                        />
-                      ) : null}
-                      <div
-                        className="h-24 w-24 rounded-full bg-blue-100 flex items-center justify-center border-4 border-white shadow-lg"
-                        style={{ display: selectedCustomer.avata ? 'none' : 'flex' }}
-                      >
-                        <span className="text-blue-600 font-bold text-3xl">
-                          {selectedCustomer.fullname?.charAt(0).toUpperCase()}
-                        </span>
-                      </div>
+                          }
+                        }}
+                      />
+                    ) : null}
+                    <div
+                      style={{ width: '100%', height: '100%', backgroundColor: '#dbeafe', display: selectedCustomer.avata ? 'none' : 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '80px', fontWeight: 'bold', color: '#2563eb' }}
+                    >
+                      {selectedCustomer.fullname?.charAt(0).toUpperCase()}
                     </div>
+                  </div>
+                  <div style={{ flex: 1 }}>
+                    <h3 style={{ fontSize: '24px', fontWeight: 'bold', color: '#1f2937', marginBottom: '8px' }}>{selectedCustomer.fullname}</h3>
+                    <div style={{ fontSize: '14px', color: '#6b7280', marginBottom: '4px' }}>ID: #{selectedCustomer.customerid}</div>
+                    <div style={{ fontSize: '14px', color: '#6b7280', marginBottom: '12px' }}>Username: {selectedCustomer.username}</div>
+                    <div style={{ display: 'inline-block', padding: '6px 12px', backgroundColor: '#eff6ff', color: '#2563eb', borderRadius: '6px', fontSize: '13px', fontWeight: 500 }}>
+                      Khách hàng
+                    </div>
+                  </div>
+                </div>
 
-                    <div className="grid grid-cols-2 gap-4">
-                      <div>
-                        <p className="text-sm text-gray-500">Mã khách hàng</p>
-                        <p className="font-medium text-gray-900">#{selectedCustomer.customerid}</p>
+                <div style={{ borderTop: '1px solid #e5e7eb', paddingTop: '20px' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '16px' }}>
+                    <div>
+                      <div style={{ fontSize: '13px', color: '#6b7280', marginBottom: '4px' }}>Email</div>
+                      <div style={{ fontSize: '15px', fontWeight: 500, color: '#1f2937' }}>{selectedCustomer.email}</div>
+                    </div>
+                    <div>
+                      <div style={{ fontSize: '13px', color: '#6b7280', marginBottom: '4px' }}>Số điện thoại</div>
+                      <div style={{ fontSize: '15px', fontWeight: 500, color: '#1f2937' }}>{selectedCustomer.phone}</div>
+                    </div>
+                  </div>
+
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '16px' }}>
+                    <div>
+                      <div style={{ fontSize: '13px', color: '#6b7280', marginBottom: '4px' }}>Địa chỉ</div>
+                      <div style={{ fontSize: '15px', fontWeight: 500, color: '#1f2937' }}>{selectedCustomer.address || 'N/A'}</div>
+                    </div>
+                    <div>
+                      <div style={{ fontSize: '13px', color: '#6b7280', marginBottom: '4px' }}>Thành phố</div>
+                      <div style={{ fontSize: '15px', fontWeight: 500, color: '#1f2937' }}>{selectedCustomer.city || 'N/A'}</div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Statistics */}
+                {customerStats && (
+                  <div style={{ borderTop: '1px solid #e5e7eb', paddingTop: '20px', marginTop: '20px' }}>
+                    <h3 style={{ fontSize: '16px', fontWeight: 600, color: '#1f2937', marginBottom: '16px' }}>Thống kê</h3>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '12px', marginBottom: '16px' }}>
+                      <div style={{ backgroundColor: '#eff6ff', borderRadius: '8px', padding: '16px' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#2563eb', marginBottom: '8px' }}>
+                          <ShoppingCart size={20} />
+                          <p style={{ fontSize: '13px', fontWeight: 500, margin: 0 }}>Tổng đơn hàng</p>
+                        </div>
+                        <p style={{ fontSize: '24px', fontWeight: 'bold', color: '#1e3a8a', margin: 0 }}>
+                          {customerStats.statistics.total_orders}
+                        </p>
                       </div>
-                      <div>
-                        <p className="text-sm text-gray-500">Tên khách hàng</p>
-                        <p className="font-medium text-gray-900">{selectedCustomer.fullname}</p>
+                      <div style={{ backgroundColor: '#dcfce7', borderRadius: '8px', padding: '16px' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#16a34a', marginBottom: '8px' }}>
+                          <DollarSign size={20} />
+                          <p style={{ fontSize: '13px', fontWeight: 500, margin: 0 }}>Tổng chi tiêu</p>
+                        </div>
+                        <p style={{ fontSize: '20px', fontWeight: 'bold', color: '#166534', margin: 0 }}>
+                          {formatCurrency(customerStats.statistics.total_spent)}
+                        </p>
                       </div>
-                      <div>
-                        <p className="text-sm text-gray-500">Email</p>
-                        <p className="font-medium text-gray-900">{selectedCustomer.email}</p>
+                      <div style={{ backgroundColor: '#f3e8ff', borderRadius: '8px', padding: '16px' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#9333ea', marginBottom: '8px' }}>
+                          <Package size={20} />
+                          <p style={{ fontSize: '13px', fontWeight: 500, margin: 0 }}>Giá trị TB</p>
+                        </div>
+                        <p style={{ fontSize: '20px', fontWeight: 'bold', color: '#581c87', margin: 0 }}>
+                          {formatCurrency(customerStats.statistics.avg_order_value)}
+                        </p>
                       </div>
-                      <div>
-                        <p className="text-sm text-gray-500">Số điện thoại</p>
-                        <p className="font-medium text-gray-900">{selectedCustomer.phone}</p>
-                      </div>
-                      <div>
-                        <p className="text-sm text-gray-500">Địa chỉ</p>
-                        <p className="font-medium text-gray-900">{selectedCustomer.address || '-'}</p>
-                      </div>
-                      <div>
-                        <p className="text-sm text-gray-500">Thành phố</p>
-                        <p className="font-medium text-gray-900">{selectedCustomer.city || '-'}</p>
-                      </div>
-                      <div>
-                        <p className="text-sm text-gray-500">Username</p>
-                        <p className="font-medium text-gray-900 font-mono bg-gray-200 px-2 py-1 rounded inline-block">
-                          {selectedCustomer.username}
+                      <div style={{ backgroundColor: '#ffedd5', borderRadius: '8px', padding: '16px' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#ea580c', marginBottom: '8px' }}>
+                          <Calendar size={20} />
+                          <p style={{ fontSize: '13px', fontWeight: 500, margin: 0 }}>Đơn gần nhất</p>
+                        </div>
+                        <p style={{ fontSize: '13px', fontWeight: 'bold', color: '#7c2d12', margin: 0 }}>
+                          {customerStats.statistics.last_order_date
+                            ? formatDate(customerStats.statistics.last_order_date)
+                            : 'Chưa có'}
                         </p>
                       </div>
                     </div>
                   </div>
+                )}
 
-                  {/* Statistics */}
-                  {customerStats && (
-                    <div>
-                      <h3 className="text-lg font-semibold text-gray-900 mb-4">Thống kê</h3>
-                      <div className="grid grid-cols-4 gap-4">
-                        <div className="bg-blue-50 rounded-lg p-4">
-                          <div className="flex items-center gap-2 text-blue-600 mb-2">
-                            <ShoppingCart size={20} />
-                            <p className="text-sm font-medium">Tổng đơn hàng</p>
-                          </div>
-                          <p className="text-2xl font-bold text-blue-900">
-                            {customerStats.statistics.total_orders}
-                          </p>
-                        </div>
-                        <div className="bg-green-50 rounded-lg p-4">
-                          <div className="flex items-center gap-2 text-green-600 mb-2">
-                            <DollarSign size={20} />
-                            <p className="text-sm font-medium">Tổng chi tiêu</p>
-                          </div>
-                          <p className="text-2xl font-bold text-green-900">
-                            {formatCurrency(customerStats.statistics.total_spent)}
-                          </p>
-                        </div>
-                        <div className="bg-purple-50 rounded-lg p-4">
-                          <div className="flex items-center gap-2 text-purple-600 mb-2">
-                            <Package size={20} />
-                            <p className="text-sm font-medium">Giá trị TB</p>
-                          </div>
-                          <p className="text-2xl font-bold text-purple-900">
-                            {formatCurrency(customerStats.statistics.avg_order_value)}
-                          </p>
-                        </div>
-                        <div className="bg-orange-50 rounded-lg p-4">
-                          <div className="flex items-center gap-2 text-orange-600 mb-2">
-                            <Calendar size={20} />
-                            <p className="text-sm font-medium">Đơn gần nhất</p>
-                          </div>
-                          <p className="text-sm font-bold text-orange-900">
-                            {customerStats.statistics.last_order_date
-                              ? formatDate(customerStats.statistics.last_order_date)
-                              : 'Chưa có'}
-                          </p>
-                        </div>
-                      </div>
+                {/* Orders */}
+                <div style={{ borderTop: '1px solid #e5e7eb', paddingTop: '20px', marginTop: '20px' }}>
+                  <h3 style={{ fontSize: '16px', fontWeight: 600, color: '#1f2937', marginBottom: '16px' }}>Lịch sử đơn hàng</h3>
+                  {customerOrders.length === 0 ? (
+                    <div style={{ textAlign: 'center', padding: '32px 0', backgroundColor: '#f9fafb', borderRadius: '8px' }}>
+                      <ShoppingCart size={48} style={{ margin: '0 auto 8px', color: '#d1d5db' }} />
+                      <p style={{ color: '#6b7280', margin: 0 }}>Chưa có đơn hàng nào</p>
+                    </div>
+                  ) : (
+                    <div style={{ border: '1px solid #e5e7eb', borderRadius: '8px', overflow: 'hidden' }}>
+                      <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+                        <thead style={{ backgroundColor: '#f9fafb' }}>
+                          <tr>
+                            <th style={{ padding: '12px 16px', textAlign: 'left', fontSize: '11px', fontWeight: 600, color: '#6b7280', textTransform: 'uppercase' }}>Mã đơn</th>
+                            <th style={{ padding: '12px 16px', textAlign: 'left', fontSize: '11px', fontWeight: 600, color: '#6b7280', textTransform: 'uppercase' }}>Ngày đặt</th>
+                            <th style={{ padding: '12px 16px', textAlign: 'left', fontSize: '11px', fontWeight: 600, color: '#6b7280', textTransform: 'uppercase' }}>Trạng thái</th>
+                            <th style={{ padding: '12px 16px', textAlign: 'right', fontSize: '11px', fontWeight: 600, color: '#6b7280', textTransform: 'uppercase' }}>Tổng tiền</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {customerOrders.map((order, index) => (
+                            <tr key={order.orderid} style={{ borderTop: index > 0 ? '1px solid #e5e7eb' : 'none' }}>
+                              <td style={{ padding: '12px 16px', fontSize: '14px', fontWeight: 500, color: '#1f2937' }}>#{order.orderid}</td>
+                              <td style={{ padding: '12px 16px', fontSize: '14px', color: '#6b7280' }}>{formatDate(order.orderdate)}</td>
+                              <td style={{ padding: '12px 16px' }}>
+                                <span style={{
+                                  display: 'inline-block',
+                                  padding: '4px 8px',
+                                  fontSize: '11px',
+                                  fontWeight: 600,
+                                  borderRadius: '9999px',
+                                  backgroundColor: order.status === 'completed' ? '#dcfce7' : order.status === 'pending' ? '#fef3c7' : order.status === 'cancelled' ? '#fee2e2' : '#f3f4f6',
+                                  color: order.status === 'completed' ? '#166534' : order.status === 'pending' ? '#854d0e' : order.status === 'cancelled' ? '#991b1b' : '#1f2937'
+                                }}>
+                                  {order.status}
+                                </span>
+                              </td>
+                              <td style={{ padding: '12px 16px', fontSize: '14px', fontWeight: 500, color: '#1f2937', textAlign: 'right' }}>
+                                {formatCurrency(order.totalamount)}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
                     </div>
                   )}
+                </div>
+              </>
+            )}
 
-                  {/* Orders */}
-                  <div>
-                    <h3 className="text-lg font-semibold text-gray-900 mb-4">Lịch sử đơn hàng</h3>
-                    {customerOrders.length === 0 ? (
-                      <div className="text-center py-8 bg-gray-50 rounded-lg">
-                        <ShoppingCart size={48} className="mx-auto mb-2 text-gray-300" />
-                        <p className="text-gray-500">Chưa có đơn hàng nào</p>
-                      </div>
-                    ) : (
-                      <div className="border border-gray-200 rounded-lg overflow-hidden">
-                        <table className="w-full">
-                          <thead className="bg-gray-50">
-                            <tr>
-                              <th className="px-4 py-3 text-left text-xs font-semibold text-gray-600 uppercase">Mã đơn</th>
-                              <th className="px-4 py-3 text-left text-xs font-semibold text-gray-600 uppercase">Ngày đặt</th>
-                              <th className="px-4 py-3 text-left text-xs font-semibold text-gray-600 uppercase">Trạng thái</th>
-                              <th className="px-4 py-3 text-right text-xs font-semibold text-gray-600 uppercase">Tổng tiền</th>
-                            </tr>
-                          </thead>
-                          <tbody className="divide-y divide-gray-200">
-                            {customerOrders.map((order) => (
-                              <tr key={order.orderid} className="hover:bg-gray-50">
-                                <td className="px-4 py-3 text-sm font-medium text-gray-900">#{order.orderid}</td>
-                                <td className="px-4 py-3 text-sm text-gray-600">{formatDate(order.orderdate)}</td>
-                                <td className="px-4 py-3">
-                                  <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${order.status === 'completed' ? 'bg-green-100 text-green-800' :
-                                    order.status === 'pending' ? 'bg-yellow-100 text-yellow-800' :
-                                      order.status === 'cancelled' ? 'bg-red-100 text-red-800' :
-                                        'bg-gray-100 text-gray-800'
-                                    }`}>
-                                    {order.status}
-                                  </span>
-                                </td>
-                                <td className="px-4 py-3 text-sm font-medium text-gray-900 text-right">
-                                  {formatCurrency(order.totalamount)}
-                                </td>
-                              </tr>
-                            ))}
-                          </tbody>
-                        </table>
-                      </div>
-                    )}
-                  </div>
-                </>
-              )}
+            <div style={{ display: 'flex', justifyContent: 'flex-end', borderTop: '1px solid #e5e7eb', paddingTop: '16px', marginTop: '20px' }}>
+              <button onClick={() => setShowViewModal(false)}
+                style={{ padding: '10px 20px', backgroundColor: '#2563eb', color: 'white', border: 'none', borderRadius: '8px', cursor: 'pointer', fontSize: '14px', fontWeight: 500 }}>
+                Đóng
+              </button>
             </div>
           </div>
         </div>
       )}
+
 
       {/* Edit Customer Modal */}
       {showEditModal && selectedCustomer && (

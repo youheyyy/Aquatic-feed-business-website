@@ -3,8 +3,10 @@ import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-d
 import { Provider } from 'react-redux';
 import { store } from './store/store';
 import { CartProvider } from './contexts/CartContext';
+import { ChatbotProvider } from './contexts/ChatbotContext';
 import Layout from './components/Layout';
 import ProtectedRoute from './components/ProtectedRoute';
+import ChatbotWidget from './components/chatbot/ChatbotWidget';
 
 // Auth pages
 import Login from './pages/Login';
@@ -38,55 +40,59 @@ import PaymentAdmin from './pages/admin/PaymentAdmin';
 function App() {
   return (
     <Provider store={store}>
-      <CartProvider>
-        <Router>
-          <Routes>
-            {/* Auth routes */}
-            <Route path="/login" element={<Login />} />
+      <ChatbotProvider>
+        <CartProvider>
+          <Router>
+            <Routes>
+              {/* Auth routes */}
+              <Route path="/login" element={<Login />} />
 
-            {/* User routes with Layout */}
-            <Route element={<Layout />}>
-              <Route path="/home" element={<Home />} />
-              <Route path="/product" element={<ProductList />} />
-              <Route path="/product/:id" element={<ProductDetail />} />
-              <Route path="/cart" element={<Cart />} />
-              <Route path="/checkout" element={<Checkout />} />
-              <Route path="/success" element={<Success />} />
-              <Route path="/news" element={<News />} />
-              <Route path="/about" element={<About />} />
-              <Route path="/contact" element={<Contact />} />
+              {/* User routes with Layout */}
+              <Route element={<Layout />}>
+                <Route path="/home" element={<Home />} />
+                <Route path="/product" element={<ProductList />} />
+                <Route path="/product/:id" element={<ProductDetail />} />
+                <Route path="/cart" element={<Cart />} />
+                <Route path="/checkout" element={<Checkout />} />
+                <Route path="/success" element={<Success />} />
+                <Route path="/news" element={<News />} />
+                <Route path="/about" element={<About />} />
+                <Route path="/contact" element={<Contact />} />
 
-              {/* Protected user routes */}
-              <Route element={<ProtectedRoute />}>
-                <Route path="/profile" element={<Profile />} />
-                <Route path="/orders" element={<Profile />} />
-                <Route path="/order/:id" element={<OrderDetail />} />
+                {/* Protected user routes */}
+                <Route element={<ProtectedRoute />}>
+                  <Route path="/profile" element={<Profile />} />
+                  <Route path="/orders" element={<Profile />} />
+                  <Route path="/order/:id" element={<OrderDetail />} />
+                </Route>
               </Route>
-            </Route>
 
-            {/* Admin routes with AdminDashboard as layout - roleId 1 for admin */}
-            <Route element={<ProtectedRoute allowedRoles={[1]} />}>
-              <Route element={<AdminDashboard />}>
-                <Route path="/admin" element={<Dashboard />} />
-                <Route path="/admin/users" element={<UserAdmin />} />
-                <Route path="/admin/products" element={<ProductAdmin />} />
-                <Route path="/admin/categories" element={<CategoryAdmin />} />
-                <Route path="/admin/orders" element={<OrderAdmin />} />
-                <Route path="/admin/suppliers" element={<SupplierAdmin />} />
-                <Route path="/admin/employees" element={<EmployeeAdmin />} />
-                <Route path="/admin/customers" element={<CustomerAdmin />} />
-                <Route path="/admin/feedback" element={<FeedbackAdmin />} />
-                <Route path="/admin/payments" element={<PaymentAdmin />} />
+              {/* Admin routes with AdminDashboard as layout - roleId 1 for admin */}
+              <Route element={<ProtectedRoute allowedRoles={[1]} />}>
+                <Route element={<AdminDashboard />}>
+                  <Route path="/admin" element={<Dashboard />} />
+                  <Route path="/admin/users" element={<UserAdmin />} />
+                  <Route path="/admin/products" element={<ProductAdmin />} />
+                  <Route path="/admin/categories" element={<CategoryAdmin />} />
+                  <Route path="/admin/orders" element={<OrderAdmin />} />
+                  <Route path="/admin/suppliers" element={<SupplierAdmin />} />
+                  <Route path="/admin/employees" element={<EmployeeAdmin />} />
+                  <Route path="/admin/customers" element={<CustomerAdmin />} />
+                  <Route path="/admin/feedback" element={<FeedbackAdmin />} />
+                  <Route path="/admin/payments" element={<PaymentAdmin />} />
+                </Route>
               </Route>
-            </Route>
 
-            {/* Default route - redirect to home */}
-            <Route path="/" element={<Navigate to="/home" replace />} />
+              {/* Default route - redirect to home */}
+              <Route path="/" element={<Navigate to="/home" replace />} />
 
-          </Routes>
-        </Router>
-      </CartProvider>
-    </Provider>
+            </Routes>
+          </Router>
+          {/* Chatbot Widget - hiển thị trên tất cả trang user */}
+          <ChatbotWidget />
+        </CartProvider>
+      </ChatbotProvider>
+    </Provider >
   );
 }
 

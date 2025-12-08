@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import axios from 'axios';
 import { Flag, Beaker, Building2, Award, CheckCircle, Lightbulb, Leaf, ChevronDown } from 'lucide-react';
-
 interface TimelineItem {
     year: string;
     title: string;
@@ -25,8 +25,32 @@ interface FAQItem {
     answer: string;
 }
 
+const API_URL = 'http://localhost:5000';
+// Helper function to get full avatar URL
+const getAvatarUrl = (avata: string | null | undefined) => {
+    if (!avata) return null;
+
+    // If avata already starts with http, return as is (external URL)
+    if (avata.startsWith('http')) {
+        return avata;
+    }
+
+    // Handle paths that start with /uploads or uploads
+    if (avata.startsWith('/uploads') || avata.startsWith('uploads')) {
+        const cleanPath = avata.startsWith('/') ? avata : `/${avata}`;
+        return `${API_URL}${cleanPath}`;
+    }
+
+    // Default: prepend API URL
+    return `${API_URL}${avata.startsWith('/') ? '' : '/'}${avata}`;
+};
+
+
 const AboutPage: React.FC = () => {
     const [openFAQ, setOpenFAQ] = useState<number | null>(null);
+    const [team, setTeam] = useState<TeamMember[]>([]);
+    const [loadingTeam, setLoadingTeam] = useState(false);
+
 
     const timelineData: TimelineItem[] = [
         {
@@ -73,28 +97,75 @@ const AboutPage: React.FC = () => {
         }
     ];
 
-    const team: TeamMember[] = [
-        {
-            name: "Nguyễn Văn An",
-            position: "Giám đốc Điều hành (CEO)",
-            image: "https://lh3.googleusercontent.com/aida-public/AB6AXuDWZVJ4MV6Ds18rrlKqOLkOzYHdC81uhCLHfsXTBHUpjcMQZ2_sx4c5JcSqawy3rIYvzHvXh-LDBNCQMmegIBP3BL4DMmjGl9DLE8DVDzMa6rAOteUgRIyAcsuk_xQoRR2Ke9RdWW4IhFBCKb-7uWRT72BDgrhwU72r-0CBZUHqq_Jx4AwF1BTVWwa0zmAAPKFqrwzJX6A1a_ANwJeuzIzlwAqaRc3huWv8pELshO7kolflfawL0783-TcN7d9r14SMl1_Kq_h3XGo"
-        },
-        {
-            name: "Trần Thị Bích",
-            position: "Trưởng phòng R&D",
-            image: "https://lh3.googleusercontent.com/aida-public/AB6AXuBvWmxCO-vm28jc_yFn9BB_fPZ2ESkJKLlZvppG3RI0VJ6vhi81wbnErk8Zg9b0-98rGwNgUtsq6DeJ0UMAEYY096UDeYOhT753OqZcjbLnF1axPKZL6Yn4-SNLalNKnBbpeCs4Y7Jd8pjfakRWV-iVcgYSK4kRGv9yxCPdfhbHotM_JWIpwjdVY97jGh1OPO_3DWnYLNdKo9XdRyblIrADSsU5c93fGwLXllGD1pGNuAj7XDkQR2Rv1V59YkFQ6uIFe0J3ojU3bgg"
-        },
-        {
-            name: "Lê Minh Cường",
-            position: "Giám đốc Kinh doanh",
-            image: "https://lh3.googleusercontent.com/aida-public/AB6AXuAF-ByXvwbuRVmfpOsDAS8-rag9GqbNBI4HxnEBeUSgB9vtJODEIaOf7z2QHORx72K80yYmHUAg9RDWsshCQ8FjOAgGpd9Pz0c_6NaOEUZoYqbXNklhjVNdy8krOC_GTeUvEwUnDLc1Kqouzg12ze6IbFxu6u8Ya1vLeIUOHLZkEu5Wr4RdWzV1RPT2CkUnEJUn7VbfxNsGqsp3THjifC6TS0MALMqkPhVKQIz_b9y3RjGNiXOgcOfJSeEw1j0HIbsvHf2nNzaTpTQ"
-        },
-        {
-            name: "Phạm Thu Dung",
-            position: "Trưởng phòng Hỗ trợ Kỹ thuật",
-            image: "https://lh3.googleusercontent.com/aida-public/AB6AXuCoXcBdmv3R2pONFnbwCB7Gh_qaAlZtRIduqPACX_ops0lloUHxA9ThfUZ5b9YdfEddhD7uDONolARdfuPHQeMrHAK52gW8D7YTC2h1oUwZOJAppqrMmnCD7PsPsa6C05RNdKqpP9dDDDBn3KyM_vm87MV6iggOjHMgyqPYNJK2gNW1EmieaJUCJx6aUvbvZzRb_En0fKUysTzGy11V-iG54gEGOxtKwCnCb6F_gn6XnbP1ocDwpgCs7UZOSLA3QoIWXXzuZWSLWW4"
-        }
-    ];
+    // Fetch employees from API with fallback data
+    useEffect(() => {
+        const fetchEmployees = async () => {
+            try {
+                const response = await axios.get('http://localhost:5000/api/employees');
+                const employees = response.data.data || [];
+
+                if (employees.length > 0) {
+                    // Map API data to TeamMember format and take first 4
+                    const teamMembers: TeamMember[] = employees.slice(0, 4).map((emp: any) => ({
+                        name: emp.fullname || 'N/A',
+                        position: emp.position || 'Nhân viên',
+                        image: getAvatarUrl(emp.avata) || 'https://via.placeholder.com/150'
+                    }));
+                    setTeam(teamMembers);
+                } else {
+                    // Fallback to sample data if API returns empty
+                    setTeam([
+                        {
+                            name: 'Nguyễn Văn A',
+                            position: 'Giám đốc',
+                            image: 'https://images.unsplash.com/photo-1560250097-0b93528c311a?w=200&h=200&fit=crop'
+                        },
+                        {
+                            name: 'Trần Thị B',
+                            position: 'Trưởng phòng Kỹ thuật',
+                            image: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=200&h=200&fit=crop'
+                        },
+                        {
+                            name: 'Lê Văn C',
+                            position: 'Chuyên viên Kinh doanh',
+                            image: 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=200&h=200&fit=crop'
+                        },
+                        {
+                            name: 'Phạm Thị D',
+                            position: 'Chuyên viên Tư vấn',
+                            image: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?w=200&h=200&fit=crop'
+                        }
+                    ]);
+                }
+            } catch (error) {
+                console.error('Error fetching employees:', error);
+                // Fallback to sample data on error
+                setTeam([
+                    {
+                        name: 'Nguyễn Văn A',
+                        position: 'Giám đốc',
+                        image: 'https://images.unsplash.com/photo-1560250097-0b93528c311a?w=200&h=200&fit=crop'
+                    },
+                    {
+                        name: 'Trần Thị B',
+                        position: 'Trưởng phòng Kỹ thuật',
+                        image: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=200&h=200&fit=crop'
+                    },
+                    {
+                        name: 'Lê Văn C',
+                        position: 'Chuyên viên Kinh doanh',
+                        image: 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=200&h=200&fit=crop'
+                    },
+                    {
+                        name: 'Phạm Thị D',
+                        position: 'Chuyên viên Tư vấn',
+                        image: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?w=200&h=200&fit=crop'
+                    }
+                ]);
+            }
+        };
+        fetchEmployees();
+    }, []);
 
     const faqData: FAQItem[] = [
         {
@@ -129,8 +200,9 @@ const AboutPage: React.FC = () => {
                         style={{
                             backgroundImage: `linear-gradient(rgba(0, 51, 102, 0.6) 0%, rgba(0, 51, 102, 0.8) 100%), url("https://lh3.googleusercontent.com/aida-public/AB6AXuAnhbkjoqQCLvLI1hIYk3yYVkydnTnPGet_rYPeZKorHcfjJqWL_p0Ez2qfXBguRO3U-USM6sGw3Cl6KgAjm7EX3suazjdXwwWk42visBDJoDXmKNu4Xd1FR2pU-eRZFjT9TtESkL6R03Xdeho-Dcna9o6ik1ZIJUf18nOCeCMW7Dn-3w2UtGpeIF1Dl4RzIX5XbMmnUlhlki3pAQuaYUKERoUe8IoFUjMsnwsMZs3y0aw2mAZ8tKnPli9WsZyCkkvk6Y8qTF9DAQw")`
                         }}
+                        data-aos="zoom-in"
                     >
-                        <div className="flex flex-col gap-4 max-w-3xl">
+                        <div className="flex flex-col gap-4 max-w-3xl" data-aos="fade-up" data-aos-delay="200">
                             <h1 className="text-white text-4xl md:text-6xl font-black leading-tight tracking-tight">
                                 Vững Bước Cùng Nhà Nông Việt
                             </h1>
@@ -138,7 +210,7 @@ const AboutPage: React.FC = () => {
                                 Cung cấp giải pháp dinh dưỡng đột phá, đồng hành cùng sự phát triển bền vững của ngành thủy sản Việt Nam.
                             </h2>
                         </div>
-                        <button className="flex min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-full h-12 px-8 md:h-14 md:px-10 bg-yellow-500 hover:bg-yellow-600 text-blue-900 text-base font-bold leading-normal tracking-wide transition-colors">
+                        <button className="flex min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-full h-12 px-8 md:h-14 md:px-10 bg-yellow-500 hover:bg-yellow-600 text-blue-900 text-base font-bold leading-normal tracking-wide transition-colors" data-aos="fade-up" data-aos-delay="400">
                             <span className="truncate">Tìm Hiểu Sản Phẩm</span>
                         </button>
                     </div>
@@ -147,17 +219,17 @@ const AboutPage: React.FC = () => {
 
             {/* Timeline Section */}
             <div className="py-10 md:py-16 container mx-auto px-4">
-                <h2 className="text-blue-900 dark:text-gray-200 text-3xl font-bold leading-tight tracking-tight text-center">
+                <h2 className="text-blue-900 dark:text-gray-200 text-3xl font-bold leading-tight tracking-tight text-center" data-aos="fade-up">
                     Hành Trình Phát Triển
                 </h2>
-                <p className="text-gray-600 dark:text-gray-400 text-center max-w-2xl mx-auto mt-4">
+                <p className="text-gray-600 dark:text-gray-400 text-center max-w-2xl mx-auto mt-4" data-aos="fade-up" data-aos-delay="100">
                     Từ những bước đi đầu tiên đến vị thế dẫn đầu ngành, mỗi cột mốc là một minh chứng cho khát vọng không ngừng nghỉ.
                 </p>
 
                 <div className="grid grid-cols-[auto_1fr] gap-x-6 max-w-3xl mx-auto mt-12">
                     {timelineData.map((item, index) => (
                         <React.Fragment key={index}>
-                            <div className="flex flex-col items-center gap-1 pt-3">
+                            <div className="flex flex-col items-center gap-1 pt-3" data-aos="fade-right" data-aos-delay={index * 100}>
                                 <div className="text-green-600 dark:text-cyan-500 bg-green-100 dark:bg-cyan-900/20 p-2 rounded-full">
                                     {item.icon}
                                 </div>
@@ -165,7 +237,7 @@ const AboutPage: React.FC = () => {
                                     <div className="w-px bg-gray-300 dark:bg-gray-600 grow"></div>
                                 )}
                             </div>
-                            <div className={`flex flex-1 flex-col ${index < timelineData.length - 1 ? 'pb-12' : ''} pt-2`}>
+                            <div className={`flex flex-1 flex-col ${index < timelineData.length - 1 ? 'pb-12' : ''} pt-2`} data-aos="fade-left" data-aos-delay={index * 100 + 50}>
                                 <p className="text-green-600 dark:text-cyan-500 text-base font-medium leading-normal">
                                     {item.year}
                                 </p>
@@ -198,6 +270,8 @@ const AboutPage: React.FC = () => {
                             <div
                                 key={index}
                                 className="flex flex-1 gap-4 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/50 p-6 flex-col text-center items-center hover:shadow-lg transition-shadow"
+                                data-aos="flip-left"
+                                data-aos-delay={index * 100}
                             >
                                 <div className="text-cyan-500 bg-cyan-100 dark:bg-cyan-900/20 p-3 rounded-full">
                                     {value.icon}
@@ -217,32 +291,52 @@ const AboutPage: React.FC = () => {
             </div>
 
             {/* Team Section */}
-            <div className="py-10 md:py-20 container mx-auto px-4">
-                <div className="text-center mb-12">
-                    <h2 className="text-blue-900 dark:text-gray-200 text-3xl font-bold leading-tight tracking-tight">
-                        Đội Ngũ Của Chúng Tôi
-                    </h2>
-                    <p className="text-gray-600 dark:text-gray-400 mt-4 max-w-2xl mx-auto">
-                        Gặp gỡ những chuyên gia đầu ngành, những người luôn nỗ lực vì sự thành công của bạn.
-                    </p>
-                </div>
+            <div className="py-10 md:py-20 bg-white dark:bg-gray-800 rounded-xl mx-4">
+                <div className="container mx-auto px-4">
+                    <div className="text-center mb-12">
+                        <h2 className="text-blue-900 dark:text-gray-200 text-3xl font-bold leading-tight tracking-tight" data-aos="fade-up">
+                            Đội ngũ của chúng tôi
+                        </h2>
+                        <p className="text-gray-600 dark:text-gray-400 mt-4 max-w-2xl mx-auto" data-aos="fade-up" data-aos-delay="100">
+                            Đội ngũ chuyên gia giàu kinh nghiệm, tận tâm và nhiệt huyết trong lĩnh vực thủy sản.
+                        </p>
+                    </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-                    {team.map((member, index) => (
-                        <div key={index} className="text-center">
-                            <img
-                                className="w-40 h-40 rounded-full mx-auto object-cover shadow-lg"
-                                src={member.image}
-                                alt={member.name}
-                            />
-                            <h3 className="text-gray-800 dark:text-gray-200 text-lg font-bold mt-4">
-                                {member.name}
-                            </h3>
-                            <p className="text-gray-600 dark:text-gray-400 text-sm">
-                                {member.position}
-                            </p>
-                        </div>
-                    ))}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+                        {loadingTeam ? (
+                            // Loading skeleton
+                            Array.from({ length: 4 }).map((_, index) => (
+                                <div key={index} className="text-center animate-pulse">
+                                    <div className="w-40 h-40 rounded-full mx-auto bg-gray-300 dark:bg-gray-600"></div>
+                                    <div className="h-4 bg-gray-300 dark:bg-gray-600 rounded mt-4 mx-auto w-32"></div>
+                                    <div className="h-3 bg-gray-300 dark:bg-gray-600 rounded mt-2 mx-auto w-24"></div>
+                                </div>
+                            ))
+                        ) : team.length > 0 ? (
+                            team.map((member, index) => (
+                                <div key={index} className="text-center">
+                                    <img
+                                        className="w-40 h-40 rounded-full mx-auto object-cover shadow-lg"
+                                        src={member.image}
+                                        alt={member.name}
+                                        onError={(e) => {
+                                            (e.target as HTMLImageElement).src = 'https://via.placeholder.com/150';
+                                        }}
+                                    />
+                                    <h3 className="text-gray-800 dark:text-gray-200 text-lg font-bold mt-4">
+                                        {member.name}
+                                    </h3>
+                                    <p className="text-gray-600 dark:text-gray-400 text-sm">
+                                        {member.position}
+                                    </p>
+                                </div>
+                            ))
+                        ) : (
+                            <div className="col-span-full text-center text-gray-500 dark:text-gray-400">
+                                Không có thông tin nhân viên
+                            </div>
+                        )}
+                    </div>
                 </div>
             </div>
 
@@ -264,6 +358,8 @@ const AboutPage: React.FC = () => {
                                 key={index}
                                 className="p-6 rounded-lg bg-gray-50 dark:bg-gray-700/50 border border-gray-200 dark:border-gray-600 cursor-pointer"
                                 onClick={() => toggleFAQ(index)}
+                                data-aos="fade-up"
+                                data-aos-delay={index * 100}
                             >
                                 <div className="flex items-center justify-between">
                                     <h3 className="text-gray-800 dark:text-gray-200 font-semibold pr-4">

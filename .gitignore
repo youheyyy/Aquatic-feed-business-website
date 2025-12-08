@@ -1,0 +1,265 @@
+# ==========================================
+# GITIGNORE CHO DỰ ÁN AQUATIC FEED MANAGEMENT
+# ==========================================
+
+# ==========================================
+# BACKEND
+# ==========================================
+
+# Environment variables - QUAN TRỌNG!
+BACK-END/.env
+BACK-END/.env.local
+BACK-END/.env.development
+BACK-END/.env.production
+
+# Dependencies
+BACK-END/node_modules/
+BACK-END/package-lock.json
+
+# File uploads từ users
+BACK-END/uploads/
+BACK-END/public/uploads/
+
+# Logs
+BACK-END/logs/
+BACK-END/*.log
+BACK-END/npm-debug.log*
+BACK-END/yarn-debug.log*
+BACK-END/yarn-error.log*
+
+# Runtime data
+BACK-END/pids/
+BACK-END/*.pid
+BACK-END/*.seed
+BACK-END/*.pid.lock
+
+# Coverage directory
+BACK-END/coverage/
+BACK-END/.nyc_output/
+
+# ==========================================
+# FRONTEND
+# ==========================================
+
+# Environment variables - QUAN TRỌNG!
+FRONT-END/.env
+FRONT-END/.env.local
+FRONT-END/.env.development
+FRONT-END/.env.production
+
+# Dependencies
+FRONT-END/node_modules/
+FRONT-END/package-lock.json
+
+# Production build
+FRONT-END/build/
+FRONT-END/dist/
+
+# Testing
+FRONT-END/coverage/
+
+# Misc
+FRONT-END/.DS_Store
+FRONT-END/.env.local
+FRONT-END/.env.development.local
+FRONT-END/.env.test.local
+FRONT-END/.env.production.local
+
+# Logs
+FRONT-END/npm-debug.log*
+FRONT-END/yarn-debug.log*
+FRONT-END/yarn-error.log*
+
+# ==========================================
+# IDE & EDITORS
+# ==========================================
+
+# Visual Studio Code
+.vscode/
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+*.code-workspace
+
+# IntelliJ IDEA
+.idea/
+*.iml
+*.iws
+*.ipr
+out/
+
+# WebStorm
+.idea/
+
+# Sublime Text
+*.sublime-project
+*.sublime-workspace
+
+# Vim
+*.swp
+*.swo
+*~
+
+# Emacs
+*~
+\#*\#
+.\#*
+
+# ==========================================
+# OPERATING SYSTEMS
+# ==========================================
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon
+._*
+.DocumentRevisions-V100
+.fseventsd
+.Spotlight-V100
+.TemporaryItems
+.Trashes
+.VolumeIcon.icns
+.com.apple.timemachine.donotpresent
+.AppleDB
+.AppleDesktop
+Network Trash Folder
+Temporary Items
+.apdisk
+
+# Windows
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+*.stackdump
+[Dd]esktop.ini
+$RECYCLE.BIN/
+*.cab
+*.msi
+*.msix
+*.msm
+*.msp
+*.lnk
+
+# Linux
+*~
+.fuse_hidden*
+.directory
+.Trash-*
+.nfs*
+
+# ==========================================
+# DATABASES
+# ==========================================
+
+# PostgreSQL
+*.sql.backup
+*.dump
+*.sql~
+
+# SQLite
+*.db
+*.sqlite
+*.sqlite3
+
+# ==========================================
+# TEMPORARY FILES
+# ==========================================
+
+# Temporary files
+*.tmp
+*.temp
+*.bak
+*.cache
+*.old
+
+# ==========================================
+# SECURITY & SENSITIVE DATA
+# ==========================================
+
+# Private keys
+*.pem
+*.key
+*.cert
+*.crt
+*.p12
+*.pfx
+
+# Secrets
+secrets/
+.secrets/
+credentials/
+
+# ==========================================
+# BUILD & COMPILED FILES
+# ==========================================
+
+# Compiled files
+*.com
+*.class
+*.dll
+*.exe
+*.o
+*.so
+
+# ==========================================
+# PACKAGE MANAGERS
+# ==========================================
+
+# npm
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
+.pnpm-debug.log*
+
+# Yarn
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/sdks
+!.yarn/versions
+.pnp.*
+
+# ==========================================
+# TESTING
+# ==========================================
+
+# Test coverage
+coverage/
+*.lcov
+.nyc_output/
+
+# ==========================================
+# DOCUMENTATION (Optional)
+# ==========================================
+
+# Uncomment nếu không muốn push docs
+# docs/build/
+# docs/_build/
+
+# ==========================================
+# MISC
+# ==========================================
+
+# Lock files (optional - uncomment nếu muốn ignore)
+# package-lock.json
+# yarn.lock
+
+# Environment template (KEEP THIS - đây là template)
+# !.env.example
+
+# Git
+.git/
+.gitattributes
+
+# Other
+*.log
+.cache/
+.parcel-cache/

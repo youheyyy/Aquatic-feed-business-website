@@ -31,13 +31,25 @@ class Order {
         c.city as customer_city,
         u.phone as customer_phone,
         u.email as customer_email,
-        COUNT(od.orderdetailid) as total_items
+        u.username as customer_username,
+        COUNT(od.orderdetailid) as total_items,
+        json_agg(
+          json_build_object(
+            'orderdetailid', od.orderdetailid,
+            'productid', od.productid,
+            'product_name', p.name,
+            'quantity', od.quantity,
+            'unitprice', od.unitprice,
+            'subtotal', od.quantity * od.unitprice
+          )
+        ) FILTER (WHERE od.orderdetailid IS NOT NULL) as order_details
       FROM orders o
       LEFT JOIN customers c ON o.customerid = c.customerid
       LEFT JOIN users u ON c.userid = u.userid
       LEFT JOIN orderdetails od ON o.orderid = od.orderid
+      LEFT JOIN products p ON od.productid = p.productid
       WHERE o.is_deleted = FALSE
-      GROUP BY o.orderid, c.fullname, c.address, c.city, u.phone, u.email
+      GROUP BY o.orderid, c.fullname, c.address, c.city, u.phone, u.email, u.username
       ORDER BY o.orderdate DESC
       LIMIT $1 OFFSET $2
     `;

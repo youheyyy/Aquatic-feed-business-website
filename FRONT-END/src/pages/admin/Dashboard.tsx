@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import dashboardService, { DashboardStats, TopProduct, RecentOrder, CustomDateRange } from '../../api/dashboardService';
+import dashboardService, { DashboardStats, TopProduct, LoyalCustomer, CustomDateRange } from '../../api/dashboardService';
 
 type OrderStatus = 'Pending' | 'Processing' | 'Shipping' | 'Completed' | 'Cancelled';
 type TimeRange = 'today' | '7days' | 'month' | 'custom';
@@ -28,7 +28,7 @@ const Dashboard: React.FC = () => {
     productsSoldChange: 0,
   });
   const [topProducts, setTopProducts] = useState<TopProduct[]>([]);
-  const [recentOrders, setRecentOrders] = useState<RecentOrder[]>([]);
+  const [loyalCustomers, setLoyalCustomers] = useState<LoyalCustomer[]>([]);
   const [chartData, setChartData] = useState<{ labels: string[]; data: number[] }>({ labels: [], data: [] });
 
   // Fetch dữ liệu khi component mount hoặc khi thay đổi tab
@@ -44,16 +44,16 @@ const Dashboard: React.FC = () => {
       const dateRange = activeTab === 'custom' ? customDateRange : undefined;
 
       // Fetch tất cả dữ liệu song song
-      const [statsData, productsData, ordersData, chartDataResult] = await Promise.all([
+      const [statsData, topProductsData, loyalCustomersData, chartDataResult] = await Promise.all([
         dashboardService.getStats(activeTab, dateRange),
-        dashboardService.getTopProducts(4),
-        dashboardService.getRecentOrders(3), // Chỉ lấy 3 đơn Completed trong 7 ngày
+        dashboardService.getTopProducts(4, activeTab, dateRange), // Top 4 sản phẩm bán chạy theo thời gian
+        dashboardService.getLoyalCustomers(10, activeTab, dateRange), // 10 khách hàng thân thiết theo thời gian
         dashboardService.getChartData(activeTab, dateRange),
       ]);
 
       setStats(statsData);
-      setTopProducts(productsData);
-      setRecentOrders(ordersData);
+      setTopProducts(topProductsData);
+      setLoyalCustomers(loyalCustomersData);
       setChartData(chartDataResult);
     } catch (err: any) {
       console.error('Error fetching dashboard data:', err);
@@ -82,6 +82,19 @@ const Dashboard: React.FC = () => {
     return date.toLocaleDateString('vi-VN');
   };
 
+  const getImageUrl = (imagePath: string | null | undefined): string => {
+    if (!imagePath) return 'https://via.placeholder.com/150';
+
+    // Nếu đã là URL đầy đủ, return luôn
+    if (imagePath.startsWith('http://') || imagePath.startsWith('https://')) {
+      return imagePath;
+    }
+
+    // Nếu là đường dẫn tương đối, thêm base URL
+    const baseUrl = process.env.REACT_APP_API_URL || 'http://localhost:5000';
+    return `${baseUrl}/${imagePath.replace(/^\//, '')}`;
+  };
+
   const getStatusBadge = (status: OrderStatus) => {
     const styles = {
       Pending: 'bg-gray-100 text-gray-800',
@@ -104,11 +117,7 @@ const Dashboard: React.FC = () => {
     );
   };
 
-  const getImageUrl = (imagePath: string): string => {
-    if (!imagePath) return 'https://via.placeholder.com/150';
-    if (imagePath.startsWith('http')) return imagePath;
-    return `http://localhost:5000${imagePath}`;
-  };
+
 
   if (loading) {
     return (
@@ -159,8 +168,8 @@ const Dashboard: React.FC = () => {
                   }
                 }}
                 className={`h-9 px-4 rounded-lg text-sm font-medium whitespace-nowrap ${activeTab === tab
-                    ? 'bg-blue-100 text-blue-600'
-                    : 'bg-gray-50 border border-gray-300 hover:bg-gray-100 text-gray-700'
+                  ? 'bg-blue-100 text-blue-600'
+                  : 'bg-gray-50 border border-gray-300 hover:bg-gray-100 text-gray-700'
                   }`}
               >
                 {tab === 'today' && 'Hôm nay'}
@@ -319,11 +328,11 @@ const Dashboard: React.FC = () => {
 
             {/* Top Products */}
             <div className="p-6 bg-gray-50 rounded-xl border border-gray-200">
-              <h3 className="text-lg font-semibold text-gray-900">Sản Phẩm Bán Chạy Nhất</h3>
-              <p className="text-xs text-gray-500 mt-1">(Sản phẩm có ≥5 đơn hàng)</p>
+              <h3 className="text-lg font-semibold text-gray-900">Sản Phẩm Bán Chạy</h3>
+              <p className="text-xs text-gray-500 mt-1">(Sản phẩm được mua nhiều nhất trong khoảng thời gian)</p>
               <div className="mt-4 space-y-4">
                 {topProducts.length === 0 ? (
-                  <p className="text-gray-500 text-sm">Chưa có sản phẩm nào đạt ≥5 đơn hàng</p>
+                  <p className="text-gray-500 text-sm">Chưa có sản phẩm nào đạt ≥1 đơn hàng</p>
                 ) : (
                   topProducts.map((product, index) => (
                     <div key={product.productid || index} className="flex items-center gap-4">
@@ -337,7 +346,7 @@ const Dashboard: React.FC = () => {
                       />
                       <div className="flex-1 min-w-0">
                         <p className="font-medium text-sm text-gray-900 truncate">{product.name}</p>
-                        <p className="text-xs text-gray-500">Đã bán: {product.sold} ({product.orderCount} đơn)</p>
+                        <p className="text-xs text-gray-500">Đã bán: {product.sold}</p>
                       </div>
                       <p className="font-semibold text-sm text-gray-900">{formatCurrency(product.revenue)}</p>
                     </div>
@@ -347,38 +356,49 @@ const Dashboard: React.FC = () => {
             </div>
           </div>
 
-          {/* Recent Orders Table */}
+          {/* Loyal Customers Table */}
           <div className="bg-gray-50 rounded-xl border border-gray-200 overflow-hidden">
             <div className="p-6">
-              <h3 className="text-lg font-semibold text-gray-900">Các Đơn Hàng Gần Đây</h3>
-              <p className="text-xs text-gray-500 mt-1">(3 đơn hàng Hoàn thành trong 7 ngày gần đây)</p>
+              <h3 className="text-lg font-semibold text-gray-900">Khách Hàng Thân Thiết</h3>
+              <p className="text-xs text-gray-500 mt-1">(Khách hàng có ≥1 đơn hàng trong khoảng thời gian)</p>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead className="text-xs text-gray-500 uppercase bg-white">
                   <tr>
-                    <th className="px-6 py-3 text-left">Mã Đơn Hàng</th>
-                    <th className="px-6 py-3 text-left">Khách Hàng</th>
-                    <th className="px-6 py-3 text-left">Ngày Đặt</th>
-                    <th className="px-6 py-3 text-left">Tổng Tiền</th>
-                    <th className="px-6 py-3 text-left">Trạng Thái</th>
+                    <th className="px-6 py-3 text-left">Avatar</th>
+                    <th className="px-6 py-3 text-left">Tên Khách Hàng</th>
+                    <th className="px-6 py-3 text-left">Email</th>
+                    <th className="px-6 py-3 text-left">Số Đơn Hàng</th>
+                    <th className="px-6 py-3 text-left">Tổng Chi Tiêu</th>
+                    <th className="px-6 py-3 text-left">Đơn Gần Nhất</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-200">
-                  {recentOrders.length === 0 ? (
+                  {loyalCustomers.length === 0 ? (
                     <tr>
-                      <td colSpan={5} className="px-6 py-4 text-center text-gray-500">
-                        Chưa có đơn hàng Hoàn thành nào trong 7 ngày qua
+                      <td colSpan={6} className="px-6 py-4 text-center text-gray-500">
+                        Chưa có khách hàng nào đạt ≥1 đơn hàng trong khoảng thời gian này
                       </td>
                     </tr>
                   ) : (
-                    recentOrders.map((order) => (
-                      <tr key={order.orderid} className="hover:bg-white">
-                        <td className="px-6 py-4 font-medium text-gray-900">#{order.orderid}</td>
-                        <td className="px-6 py-4 text-gray-700">{order.customer_name}</td>
-                        <td className="px-6 py-4 text-gray-700">{formatDate(order.orderdate)}</td>
-                        <td className="px-6 py-4 text-gray-700">{formatCurrency(order.totalamount)}</td>
-                        <td className="px-6 py-4">{getStatusBadge(order.status as OrderStatus)}</td>
+                    loyalCustomers.map((customer) => (
+                      <tr key={customer.customerid} className="hover:bg-white">
+                        <td className="px-6 py-4">
+                          <img
+                            src={getImageUrl(customer.avata)}
+                            alt={customer.fullname}
+                            className="w-10 h-10 rounded-full object-cover"
+                            onError={(e) => {
+                              (e.target as HTMLImageElement).src = 'https://via.placeholder.com/150';
+                            }}
+                          />
+                        </td>
+                        <td className="px-6 py-4 font-medium text-gray-900">{customer.fullname}</td>
+                        <td className="px-6 py-4 text-gray-700">{customer.email}</td>
+                        <td className="px-6 py-4 text-gray-700">{customer.totalOrders}</td>
+                        <td className="px-6 py-4 text-gray-700">{formatCurrency(customer.totalSpent)}</td>
+                        <td className="px-6 py-4 text-gray-700">{customer.lastOrderDate ? formatDate(customer.lastOrderDate) : 'N/A'}</td>
                       </tr>
                     ))
                   )}

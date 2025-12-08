@@ -8,6 +8,33 @@ import Swal from 'sweetalert2';
 import withReactContent from 'sweetalert2-react-content';
 
 const MySwal = withReactContent(Swal);
+const API_URL = 'http://localhost:5000';
+
+
+const getAvatarUrl = (avata: string | null | undefined) => {
+  if (!avata) return null;
+
+  console.log('🖼️ Avatar from DB:', avata);
+
+  // If avata already starts with http, return as is (external URL)
+  if (avata.startsWith('http')) {
+    console.log('✅ Using external URL');
+    return avata;
+  }
+
+  // Handle paths that start with /uploads or uploads
+  if (avata.startsWith('/uploads') || avata.startsWith('uploads')) {
+    const cleanPath = avata.startsWith('/') ? avata : `/${avata}`;
+    const fullUrl = `${API_URL}${cleanPath}`;
+    console.log('✅ Using uploads folder:', fullUrl);
+    return fullUrl;
+  }
+
+  // Default: prepend API URL
+  const fullUrl = `${API_URL}${avata.startsWith('/') ? '' : '/'}${avata}`;
+  console.log('✅ Using default path:', fullUrl);
+  return fullUrl;
+};
 
 const FeedbackAdmin: React.FC = () => {
   const [feedbacks, setFeedbacks] = useState<Feedback[]>([]);
@@ -27,23 +54,97 @@ const FeedbackAdmin: React.FC = () => {
       if (response.success && Array.isArray(response.data)) {
         setFeedbacks(response.data);
       } else {
-        setError('Dữ liệu không hợp lệ');
+        const errorMsg = 'Dữ liệu không hợp lệ';
+        setError(errorMsg);
+        MySwal.fire({
+          icon: 'error',
+          title: 'Lỗi!',
+          text: errorMsg,
+          confirmButtonColor: '#ef4444',
+          heightAuto: false,
+          customClass: {
+            popup: 'animate__animated animate__shakeX'
+          }
+        });
       }
     } catch (err: any) {
-      setError(err.message || 'Lỗi khi tải dữ liệu');
+      const errorMsg = err.message || 'Lỗi khi tải dữ liệu';
+      setError(errorMsg);
+      MySwal.fire({
+        icon: 'error',
+        title: 'Lỗi tải dữ liệu!',
+        text: errorMsg,
+        confirmButtonColor: '#ef4444',
+        heightAuto: false,
+        customClass: {
+          popup: 'animate__animated animate__shakeX'
+        }
+      });
     } finally {
       setLoading(false);
     }
   };
 
   const handleDelete = async (id: number) => {
-    if (window.confirm('Bạn có chắc muốn xóa feedback này?')) {
-      try {
-        await feedbackService.deleteFeedback(id);
-        loadFeedbacks();
-      } catch (err: any) {
-        alert(err.message || 'Lỗi khi xóa feedback');
+    const result = await MySwal.fire({
+      title: 'Xác nhận xóa',
+      html: 'Bạn có chắc muốn xóa phản hồi này?<br><small style="color: #dc2626;">Hành động này không thể hoàn tác!</small>',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#ef4444',
+      cancelButtonColor: '#6b7280',
+      confirmButtonText: 'Xóa',
+      cancelButtonText: 'Hủy',
+      reverseButtons: false,
+      heightAuto: false,
+      customClass: {
+        popup: 'animate__animated animate__fadeInDown'
       }
+    });
+
+    if (!result.isConfirmed) return;
+
+    try {
+      MySwal.fire({
+        title: 'Đang xóa...',
+        text: 'Vui lòng đợi',
+        allowOutsideClick: false,
+        allowEscapeKey: false,
+        showConfirmButton: false,
+        heightAuto: false,
+        didOpen: () => {
+          MySwal.showLoading();
+        }
+      });
+
+      await feedbackService.deleteFeedback(id);
+
+      await MySwal.fire({
+        icon: 'success',
+        title: 'Đã xóa!',
+        text: 'Xóa phản hồi thành công',
+        confirmButtonColor: '#10b981',
+        timer: 2000,
+        timerProgressBar: true,
+        showConfirmButton: false,
+        heightAuto: false,
+        customClass: {
+          popup: 'animate__animated animate__fadeInUp'
+        }
+      });
+
+      loadFeedbacks();
+    } catch (err: any) {
+      MySwal.fire({
+        icon: 'error',
+        title: 'Lỗi!',
+        text: err.message || 'Lỗi khi xóa feedback',
+        confirmButtonColor: '#ef4444',
+        heightAuto: false,
+        customClass: {
+          popup: 'animate__animated animate__shakeX'
+        }
+      });
     }
   };
 
@@ -80,13 +181,11 @@ const FeedbackAdmin: React.FC = () => {
   };
 
   const filteredFeedbacks = feedbacks.filter(feedback => {
-    // Filter by search term
     const matchesSearch =
       (feedback.customer_name?.toLowerCase() || '').includes(searchTerm.toLowerCase()) ||
       (feedback.product_name?.toLowerCase() || '').includes(searchTerm.toLowerCase()) ||
       (feedback.comment?.toLowerCase() || '').includes(searchTerm.toLowerCase());
 
-    // Filter by rating
     const matchesRating = ratingFilter === 'all' || feedback.rating === parseInt(ratingFilter);
 
     return matchesSearch && matchesRating;
@@ -258,17 +357,57 @@ const FeedbackAdmin: React.FC = () => {
                       <span className="text-sm font-medium text-gray-900">#{feedback.feedbackid}</span>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
-                      <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
-                          <User size={16} className="text-blue-600" />
+                      <div className="flex items-center">
+                        <div className="h-10 w-10 flex-shrink-0">
+                          {feedback.customer_avatar ? (
+                            <img
+                              src={getAvatarUrl(feedback.customer_avatar) || ''}
+                              alt={feedback.customer_name || 'Customer'}
+                              className="h-10 w-10 rounded-full object-cover"
+                              onError={(e) => {
+                                e.currentTarget.style.display = 'none';
+                                (e.currentTarget.nextElementSibling as HTMLElement).style.display = 'flex';
+                              }}
+                            />
+                          ) : null}
+                          <div
+                            className="h-10 w-10 rounded-full bg-blue-100 flex items-center justify-center"
+                            style={{ display: feedback.customer_avatar ? 'none' : 'flex' }}
+                          >
+                            <span className="text-blue-600 font-semibold text-sm">
+                              {feedback.customer_name?.charAt(0).toUpperCase() || 'N'}
+                            </span>
+                          </div>
                         </div>
-                        <span className="text-sm font-medium text-gray-900">{feedback.customer_name || 'N/A'}</span>
+                        <div className="ml-3">
+                          <div className="text-sm font-medium text-gray-900">{feedback.customer_name || 'N/A'}</div>
+                        </div>
                       </div>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
-                      <div className="flex items-center gap-2">
-                        <Package size={16} className="text-gray-400" />
-                        <span className="text-sm text-gray-900">{feedback.product_name || 'N/A'}</span>
+                      <div className="flex items-center">
+                        <div className="h-10 w-10 flex-shrink-0">
+                          {feedback.product_image ? (
+                            <img
+                              src={getAvatarUrl(feedback.product_image) || ''}
+                              alt={feedback.product_name || 'Product'}
+                              className="h-10 w-10 rounded object-cover"
+                              onError={(e) => {
+                                e.currentTarget.style.display = 'none';
+                                (e.currentTarget.nextElementSibling as HTMLElement).style.display = 'flex';
+                              }}
+                            />
+                          ) : null}
+                          <div
+                            className="h-10 w-10 rounded bg-gray-100 flex items-center justify-center"
+                            style={{ display: feedback.product_image ? 'none' : 'flex' }}
+                          >
+                            <Package size={20} className="text-gray-400" />
+                          </div>
+                        </div>
+                        <div className="ml-3">
+                          <div className="text-sm font-medium text-gray-900">{feedback.product_name || 'N/A'}</div>
+                        </div>
                       </div>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">

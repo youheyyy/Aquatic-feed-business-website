@@ -14,7 +14,6 @@ class UserController {
         total: users.length
       });
     } catch (error) {
-      console.error('Error in getAllUsers:', error);
       res.status(500).json({
         success: false,
         message: 'Lỗi khi lấy danh sách users',
@@ -42,7 +41,6 @@ class UserController {
         data: user
       });
     } catch (error) {
-      console.error('Error in getUserById:', error);
       res.status(500).json({
         success: false,
         message: 'Lỗi khi lấy thông tin user',
@@ -97,7 +95,6 @@ class UserController {
         data: newUser
       });
     } catch (error) {
-      console.error('Error in createUser:', error);
       res.status(500).json({
         success: false,
         message: 'Lỗi khi tạo user',
@@ -157,7 +154,6 @@ class UserController {
         data: updatedUser
       });
     } catch (error) {
-      console.error('Error in updateUser:', error);
       res.status(500).json({
         success: false,
         message: 'Lỗi khi cập nhật user',
@@ -204,7 +200,6 @@ class UserController {
         message: 'Đổi mật khẩu thành công'
       });
     } catch (error) {
-      console.error('Error in changePassword:', error);
       res.status(500).json({
         success: false,
         message: 'Lỗi khi đổi mật khẩu',
@@ -233,7 +228,6 @@ class UserController {
         message: 'Xóa user thành công'
       });
     } catch (error) {
-      console.error('Error in deleteUser:', error);
       res.status(500).json({
         success: false,
         message: 'Lỗi khi xóa user',
@@ -283,7 +277,6 @@ class UserController {
         data: updatedUser
       });
     } catch (error) {
-      console.error('Error in assignRole:', error);
       res.status(500).json({
         success: false,
         message: 'Lỗi khi cấp quyền',
@@ -315,7 +308,6 @@ class UserController {
         total: users.length
       });
     } catch (error) {
-      console.error('Error in getUsersByRole:', error);
       res.status(500).json({
         success: false,
         message: 'Lỗi khi lấy danh sách users theo role',
@@ -336,7 +328,6 @@ class UserController {
         total: roles.length
       });
     } catch (error) {
-      console.error('Error in getAllRoles:', error);
       res.status(500).json({
         success: false,
         message: 'Lỗi khi lấy danh sách roles',
@@ -372,7 +363,6 @@ class UserController {
         }
       });
     } catch (error) {
-      console.error('Error in getUserPermissions:', error);
       res.status(500).json({
         success: false,
         message: 'Lỗi khi lấy permissions',
@@ -415,7 +405,6 @@ class UserController {
         }
       });
     } catch (error) {
-      console.error('Error in checkUserPermission:', error);
       res.status(500).json({
         success: false,
         message: 'Lỗi khi kiểm tra permission',
@@ -460,7 +449,6 @@ class UserController {
         data: result
       });
     } catch (error) {
-      console.error('Error in bulkAssignRole:', error);
       res.status(500).json({
         success: false,
         message: 'Lỗi khi cập nhật quyền hàng loạt',

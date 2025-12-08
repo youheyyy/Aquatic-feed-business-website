@@ -8,6 +8,14 @@ import Swal from 'sweetalert2';
 import withReactContent from 'sweetalert2-react-content';
 
 const MySwal = withReactContent(Swal);
+const API_URL = 'http://localhost:5000';
+
+// Helper function to get full avatar URL
+const getAvatarUrl = (avata: string | null) => {
+  if (!avata) return null;
+  if (avata.startsWith('http')) return avata;
+  return `${API_URL}${avata.startsWith('/') ? '' : '/'}${avata}`;
+};
 
 const PaymentAdmin: React.FC = () => {
   const [payments, setPayments] = useState<Payment[]>([]);
@@ -59,13 +67,51 @@ const PaymentAdmin: React.FC = () => {
   };
 
   const handleDelete = async (id: number) => {
-    if (window.confirm('Bạn có chắc muốn xóa thanh toán này?')) {
+    const result = await MySwal.fire({
+      title: 'Xác nhận xóa',
+      text: 'Bạn có chắc muốn xóa thanh toán này?',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#ef4444',
+      cancelButtonColor: '#6b7280',
+      confirmButtonText: 'Xóa',
+      cancelButtonText: 'Hủy',
+      reverseButtons: false,  // Hủy bên trái, Xóa bên phải
+      heightAuto: false,
+      buttonsStyling: true,
+      showClass: {
+        popup: 'swal2-show',
+        backdrop: 'swal2-backdrop-show',
+        icon: 'swal2-icon-show'
+      }
+    });
+
+    if (result.isConfirmed) {
       try {
         await paymentService.deletePayment(id);
+
+        // Show success notification
+        await MySwal.fire({
+          title: 'Đã xóa!',
+          text: 'Thanh toán đã được xóa thành công',
+          icon: 'success',
+          confirmButtonColor: '#10b981',
+          timer: 2000,
+          timerProgressBar: true,
+          heightAuto: false
+        });
+
         loadPayments();
         loadStats();
       } catch (err: any) {
-        alert(err.message || 'Lỗi khi xóa thanh toán');
+        // Show error notification
+        MySwal.fire({
+          title: 'Lỗi!',
+          text: err.message || 'Lỗi khi xóa thanh toán',
+          icon: 'error',
+          confirmButtonColor: '#ef4444',
+          heightAuto: false
+        });
       }
     }
   };
@@ -323,8 +369,24 @@ const PaymentAdmin: React.FC = () => {
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
                       <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
-                          <User size={16} className="text-blue-600" />
+                        <div className="w-8 h-8 flex-shrink-0">
+                          {payment.customer_avata ? (
+                            <img
+                              src={getAvatarUrl(payment.customer_avata) || ''}
+                              alt={payment.customer_name || 'Customer'}
+                              className="w-8 h-8 rounded-full object-cover"
+                              onError={(e) => {
+                                e.currentTarget.style.display = 'none';
+                                (e.currentTarget.nextElementSibling as HTMLElement).style.display = 'flex';
+                              }}
+                            />
+                          ) : null}
+                          <div
+                            className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center"
+                            style={{ display: payment.customer_avata ? 'none' : 'flex' }}
+                          >
+                            <User size={16} className="text-blue-600" />
+                          </div>
                         </div>
                         <div>
                           <p className="text-sm font-medium text-gray-900">{payment.customer_name || 'N/A'}</p>

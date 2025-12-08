@@ -2,11 +2,10 @@
 const db = require('../config/database');
 
 class Employee {
-  // Lấy tất cả nhân viên
   static async getAll() {
     try {
       const result = await db.query(`
-        SELECT e.*, u.username, u.email, u.phone, r.rolename 
+        SELECT e.*, u.username, u.email, u.phone, u.avata, r.rolename 
         FROM employees e
         LEFT JOIN users u ON e.userid = u.userid
         LEFT JOIN roles r ON u.roleid = r.roleid
@@ -18,11 +17,12 @@ class Employee {
     }
   }
 
+
   // Lấy nhân viên theo ID
   static async getById(employeeid) {
     try {
       const result = await db.query(`
-        SELECT e.*, u.username, u.email, u.phone, r.rolename 
+        SELECT e.*, u.username, u.email, u.phone, u.avata, r.rolename 
         FROM employees e
         LEFT JOIN users u ON e.userid = u.userid
         LEFT JOIN roles r ON u.roleid = r.roleid
@@ -38,7 +38,7 @@ class Employee {
   static async getByUserId(userid) {
     try {
       const result = await db.query(`
-        SELECT e.*, u.username, u.email, u.phone, r.rolename 
+        SELECT e.*, u.username, u.email, u.phone, u.avata, r.rolename 
         FROM employees e
         LEFT JOIN users u ON e.userid = u.userid
         LEFT JOIN roles r ON u.roleid = r.roleid
@@ -99,7 +99,7 @@ class Employee {
   static async search(keyword) {
     try {
       const result = await db.query(`
-        SELECT e.*, u.username, u.email as user_email, r.rolename 
+        SELECT e.*, u.username, u.email as user_email, u.avata, r.rolename 
         FROM employees e
         LEFT JOIN users u ON e.userid = u.userid
         LEFT JOIN roles r ON u.roleid = r.roleid
@@ -119,7 +119,7 @@ class Employee {
   static async getByPosition(position) {
     try {
       const result = await db.query(`
-        SELECT e.*, u.username, u.email, u.phone, r.rolename 
+        SELECT e.*, u.username, u.email, u.phone, u.avata, r.rolename 
         FROM employees e
         LEFT JOIN users u ON e.userid = u.userid
         LEFT JOIN roles r ON u.roleid = r.roleid

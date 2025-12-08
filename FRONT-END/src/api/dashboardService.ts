@@ -54,6 +54,17 @@ export interface RecentOrder {
     status: string;
 }
 
+export interface LoyalCustomer {
+    customerid: number;
+    fullname: string;
+    email: string;
+    phone: string;
+    avata: string;
+    totalOrders: number;
+    totalSpent: number;
+    lastOrderDate: string;
+}
+
 export interface RevenueData {
     month: number;
     total_revenue: number;
@@ -166,28 +177,73 @@ export const dashboardService = {
         }
     },
 
-    // Lấy sản phẩm bán chạy nhất (chỉ hiển thị khi có ≥5 đơn hàng)
-    getTopProducts: async (limit: number = 4): Promise<TopProduct[]> => {
+    // Lấy sản phẩm bán chạy nhất theo khoảng thời gian (≥2 đơn hàng)
+    getTopProducts: async (
+        limit: number = 4,
+        timeRange: 'today' | '7days' | 'month' | 'custom' = '7days',
+        customRange?: CustomDateRange
+    ): Promise<TopProduct[]> => {
         try {
-            const response = await dashboardApi.get('/products/statistics');
-            const stats = response.data.data;
-
             // Lấy danh sách sản phẩm
             const productsResponse = await dashboardApi.get('/products', {
                 params: { limit: 100 }
             });
             const products = productsResponse.data.data || [];
 
-            // Lấy tất cả đơn hàng để tính sản phẩm bán chạy
+            // Lấy tất cả đơn hàng
             const ordersResponse = await dashboardApi.get('/order', {
                 params: { limit: 1000 }
             });
-            const orders = ordersResponse.data.data || [];
+            const allOrders = ordersResponse.data.data || [];
 
-            // Tính toán sản phẩm bán chạy và số đơn hàng
+            // Tính toán khoảng thời gian
+            const now = new Date();
+            let startDate = new Date();
+            let endDate = new Date();
+
+            if (timeRange === 'custom' && customRange) {
+                startDate = new Date(customRange.startDate);
+                endDate = new Date(customRange.endDate);
+                endDate.setHours(23, 59, 59, 999);
+            } else {
+                switch (timeRange) {
+                    case 'today':
+                        startDate.setHours(0, 0, 0, 0);
+                        endDate.setHours(23, 59, 59, 999);
+                        break;
+                    case '7days':
+                        startDate.setDate(now.getDate() - 7);
+                        startDate.setHours(0, 0, 0, 0);
+                        endDate.setHours(23, 59, 59, 999);
+                        break;
+                    case 'month':
+                        startDate.setMonth(now.getMonth() - 1);
+                        startDate.setDate(1);
+                        startDate.setHours(0, 0, 0, 0);
+                        endDate = new Date(now.getFullYear(), now.getMonth(), 0);
+                        endDate.setHours(23, 59, 59, 999);
+                        break;
+                    default:
+                        startDate.setDate(now.getDate() - 7);
+                        startDate.setHours(0, 0, 0, 0);
+                        endDate.setHours(23, 59, 59, 999);
+                }
+            }
+
+            // Lọc đơn hàng theo thời gian
+            const filteredOrders = allOrders.filter((order: any) => {
+                const orderDate = new Date(order.orderdate);
+                return orderDate >= startDate && orderDate <= endDate;
+            });
+
+            // Tính toán sản phẩm bán chạy và số đơn hàng (chỉ từ đơn hàng đã lọc)
             const productSales: { [key: number]: { sold: number; revenue: number; orderCount: number } } = {};
 
-            orders.forEach((order: any) => {
+            console.log('🔍 Debug Top Products:');
+            console.log('Filtered Orders Count:', filteredOrders.length);
+            console.log('Sample Order:', filteredOrders[0]);
+
+            filteredOrders.forEach((order: any) => {
                 if (order.order_details) {
                     const productIdsInOrder = new Set<number>();
                     order.order_details.forEach((detail: any) => {
@@ -203,10 +259,14 @@ export const dashboardService = {
                     productIdsInOrder.forEach(productId => {
                         productSales[productId].orderCount++;
                     });
+                } else {
+                    console.warn('⚠️ Order missing order_details:', order.orderid);
                 }
             });
 
-            // Tạo danh sách top products (chỉ lấy sản phẩm có ≥5 đơn hàng)
+            console.log('Product Sales:', productSales);
+
+            // Tạo danh sách top products (sắp xếp theo số lượng bán - sản phẩm được mua nhiều nhất)
             const topProducts: TopProduct[] = products
                 .map((product: any) => {
                     const sales = productSales[product.productid] || { sold: 0, revenue: 0, orderCount: 0 };
@@ -215,11 +275,11 @@ export const dashboardService = {
                         name: product.name,
                         sold: sales.sold,
                         revenue: sales.revenue,
-                        image: product.main_image || product.image_url || '',
+                        image: product.imageurl || '',
                         orderCount: sales.orderCount,
                     };
                 })
-                .filter((p: TopProduct) => p.orderCount >= 5)
+                .filter((p: TopProduct) => p.orderCount >= 1)
                 .sort((a: TopProduct, b: TopProduct) => b.sold - a.sold)
                 .slice(0, limit);
 
@@ -262,6 +322,110 @@ export const dashboardService = {
             }));
         } catch (error) {
             console.error('Error fetching recent orders:', error);
+            throw error;
+        }
+    },
+
+    // Lấy khách hàng thân thiết (khách hàng có ≥2 đơn hàng) theo khoảng thời gian
+    getLoyalCustomers: async (
+        limit: number = 10,
+        timeRange: 'today' | '7days' | 'month' | 'custom' = '7days',
+        customRange?: CustomDateRange
+    ): Promise<LoyalCustomer[]> => {
+        try {
+            // Lấy tất cả khách hàng
+            const customersResponse = await dashboardApi.get('/customers');
+            const customers = customersResponse.data.data || [];
+
+            // Lấy tất cả đơn hàng
+            const ordersResponse = await dashboardApi.get('/order', {
+                params: { limit: 1000 }
+            });
+            const allOrders = ordersResponse.data.data || [];
+
+            // Tính toán khoảng thời gian
+            const now = new Date();
+            let startDate = new Date();
+            let endDate = new Date();
+
+            if (timeRange === 'custom' && customRange) {
+                startDate = new Date(customRange.startDate);
+                endDate = new Date(customRange.endDate);
+                endDate.setHours(23, 59, 59, 999);
+            } else {
+                switch (timeRange) {
+                    case 'today':
+                        startDate.setHours(0, 0, 0, 0);
+                        endDate.setHours(23, 59, 59, 999);
+                        break;
+                    case '7days':
+                        startDate.setDate(now.getDate() - 7);
+                        startDate.setHours(0, 0, 0, 0);
+                        endDate.setHours(23, 59, 59, 999);
+                        break;
+                    case 'month':
+                        startDate.setMonth(now.getMonth() - 1);
+                        startDate.setDate(1);
+                        startDate.setHours(0, 0, 0, 0);
+                        endDate = new Date(now.getFullYear(), now.getMonth(), 0);
+                        endDate.setHours(23, 59, 59, 999);
+                        break;
+                    default:
+                        startDate.setDate(now.getDate() - 7);
+                        startDate.setHours(0, 0, 0, 0);
+                        endDate.setHours(23, 59, 59, 999);
+                }
+            }
+
+            // Lọc đơn hàng theo thời gian
+            const filteredOrders = allOrders.filter((order: any) => {
+                const orderDate = new Date(order.orderdate);
+                return orderDate >= startDate && orderDate <= endDate;
+            });
+
+            // Tính toán thống kê cho mỗi khách hàng (chỉ từ đơn hàng đã lọc)
+            const customerStats: { [key: number]: { totalOrders: number; totalSpent: number; lastOrderDate: string } } = {};
+
+            filteredOrders.forEach((order: any) => {
+                const customerId = order.customerid;
+                if (!customerStats[customerId]) {
+                    customerStats[customerId] = {
+                        totalOrders: 0,
+                        totalSpent: 0,
+                        lastOrderDate: order.orderdate
+                    };
+                }
+                customerStats[customerId].totalOrders++;
+                customerStats[customerId].totalSpent += parseFloat(order.totalamount || 0);
+
+                // Cập nhật ngày đơn hàng gần nhất
+                if (new Date(order.orderdate) > new Date(customerStats[customerId].lastOrderDate)) {
+                    customerStats[customerId].lastOrderDate = order.orderdate;
+                }
+            });
+
+            // Tạo danh sách khách hàng thân thiết (≥2 đơn hàng trong khoảng thời gian)
+            const loyalCustomers: LoyalCustomer[] = customers
+                .map((customer: any) => {
+                    const stats = customerStats[customer.customerid] || { totalOrders: 0, totalSpent: 0, lastOrderDate: '' };
+                    return {
+                        customerid: customer.customerid,
+                        fullname: customer.fullname || customer.username || 'N/A',
+                        email: customer.email || '',
+                        phone: customer.phone || '',
+                        avata: customer.avata || '',
+                        totalOrders: stats.totalOrders,
+                        totalSpent: stats.totalSpent,
+                        lastOrderDate: stats.lastOrderDate,
+                    };
+                })
+                .filter((customer: LoyalCustomer) => customer.totalOrders >= 1)
+                .sort((a: LoyalCustomer, b: LoyalCustomer) => b.totalOrders - a.totalOrders)
+                .slice(0, limit);
+
+            return loyalCustomers;
+        } catch (error) {
+            console.error('Error fetching loyal customers:', error);
             throw error;
         }
     },

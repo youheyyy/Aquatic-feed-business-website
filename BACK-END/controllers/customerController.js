@@ -12,7 +12,6 @@ const customerController = {
         total: customers.length
       });
     } catch (error) {
-      console.error('Error getting customers:', error);
       res.status(500).json({
         success: false,
         message: 'Lỗi khi lấy danh sách khách hàng',
@@ -26,7 +25,7 @@ const customerController = {
     try {
       const { id } = req.params;
       const customer = await Customer.getById(id);
-      
+
       if (!customer) {
         return res.status(404).json({
           success: false,
@@ -39,7 +38,6 @@ const customerController = {
         data: customer
       });
     } catch (error) {
-      console.error('Error getting customer:', error);
       res.status(500).json({
         success: false,
         message: 'Lỗi khi lấy thông tin khách hàng',
@@ -53,7 +51,7 @@ const customerController = {
     try {
       const { userId } = req.params;
       const customer = await Customer.getByUserId(userId);
-      
+
       if (!customer) {
         return res.status(404).json({
           success: false,
@@ -66,7 +64,6 @@ const customerController = {
         data: customer
       });
     } catch (error) {
-      console.error('Error getting customer by user ID:', error);
       res.status(500).json({
         success: false,
         message: 'Lỗi khi lấy thông tin khách hàng',
@@ -112,7 +109,6 @@ const customerController = {
         data: newCustomer
       });
     } catch (error) {
-      console.error('Error creating customer:', error);
       res.status(500).json({
         success: false,
         message: 'Lỗi khi tạo khách hàng',
@@ -150,7 +146,6 @@ const customerController = {
         data: updatedCustomer
       });
     } catch (error) {
-      console.error('Error updating customer:', error);
       res.status(500).json({
         success: false,
         message: 'Lỗi khi cập nhật khách hàng',
@@ -180,8 +175,7 @@ const customerController = {
         message: 'Xóa khách hàng thành công'
       });
     } catch (error) {
-      console.error('Error deleting customer:', error);
-      
+
       // Kiểm tra ràng buộc khóa ngoại
       if (error.code === '23503') {
         return res.status(400).json({
@@ -218,7 +212,6 @@ const customerController = {
         total: customers.length
       });
     } catch (error) {
-      console.error('Error searching customers:', error);
       res.status(500).json({
         success: false,
         message: 'Lỗi khi tìm kiếm khách hàng',
@@ -249,7 +242,6 @@ const customerController = {
         total: orders.length
       });
     } catch (error) {
-      console.error('Error getting customer orders:', error);
       res.status(500).json({
         success: false,
         message: 'Lỗi khi lấy đơn hàng của khách hàng',
@@ -286,7 +278,6 @@ const customerController = {
         }
       });
     } catch (error) {
-      console.error('Error getting customer statistics:', error);
       res.status(500).json({
         success: false,
         message: 'Lỗi khi lấy thống kê khách hàng',

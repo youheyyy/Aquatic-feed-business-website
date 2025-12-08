@@ -120,7 +120,12 @@ const SupplierList: React.FC = () => {
       confirmButtonColor: '#dc2626',
       cancelButtonColor: '#6b7280',
       confirmButtonText: 'Xóa',
-      cancelButtonText: 'Hủy'
+      cancelButtonText: 'Hủy',
+      reverseButtons: false,  // Hủy bên trái, Xóa bên phải
+      heightAuto: false,
+      customClass: {
+        popup: 'animate__animated animate__fadeInDown'
+      }
     });
 
     if (!result.isConfirmed) return;
@@ -132,7 +137,11 @@ const SupplierList: React.FC = () => {
         title: 'Đã xóa!',
         text: 'Nhà cung cấp đã được xóa thành công',
         timer: 2000,
-        showConfirmButton: false
+        showConfirmButton: false,
+        heightAuto: false,
+        customClass: {
+          popup: 'animate__animated animate__fadeInUp'
+        }
       });
       loadSuppliers();
     } catch (err: any) {
@@ -140,7 +149,11 @@ const SupplierList: React.FC = () => {
         icon: 'error',
         title: 'Lỗi!',
         text: err.message,
-        confirmButtonColor: '#2563eb'
+        confirmButtonColor: '#2563eb',
+        heightAuto: false,
+        customClass: {
+          popup: 'animate__animated animate__shakeX'
+        }
       });
     }
   };

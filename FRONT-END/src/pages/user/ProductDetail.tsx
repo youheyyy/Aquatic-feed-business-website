@@ -246,7 +246,7 @@ const ProductDetail: React.FC = () => {
                     </div>
 
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 md:gap-12 mt-4">
-                        <div className="flex flex-col gap-4">
+                        <div className="flex flex-col gap-4" data-aos="zoom-in">
                             <div
                                 className="w-full bg-center bg-no-repeat bg-cover rounded-xl aspect-square bg-gray-100"
                                 style={{ backgroundImage: `url(${mainImage || productImages[0] || 'https://via.placeholder.com/400x300?text=No+Image'})` }}
@@ -265,7 +265,7 @@ const ProductDetail: React.FC = () => {
                             )}
                         </div>
 
-                        <div className="flex flex-col gap-4 pt-2">
+                        <div className="flex flex-col gap-4 pt-2" data-aos="fade-left">
                             <h1 className="text-3xl md:text-4xl font-black text-gray-900">{product.name}</h1>
 
                             {feedbackStats.total_reviews > 0 && (
@@ -341,7 +341,7 @@ const ProductDetail: React.FC = () => {
                         </div>
                     </div>
 
-                    <div className="mt-12 md:mt-16 border-t border-gray-200 pt-8">
+                    <div className="mt-12 md:mt-16 border-t border-gray-200 pt-8" data-aos="fade-up">
                         <div className="flex border-b border-gray-200">
                             <button onClick={() => setActiveTab('description')} className={`py-3 px-4 text-base font-semibold ${activeTab === 'description' ? 'text-gray-900 border-b-2 border-green-500' : 'text-gray-500 hover:text-gray-900'}`}>Mô tả chi tiết</button>
                             <button onClick={() => setActiveTab('info')} className={`py-3 px-4 text-base font-semibold ${activeTab === 'info' ? 'text-gray-900 border-b-2 border-green-500' : 'text-gray-500 hover:text-gray-900'}`}>Thông tin sản phẩm</button>
@@ -358,8 +358,7 @@ const ProductDetail: React.FC = () => {
                                         <div><strong>Tên sản phẩm:</strong><p>{product.name}</p></div>
                                         <div><strong>Giá:</strong><p>{product.price.toLocaleString('vi-VN')}₫/{product.unit}</p></div>
                                         {product.weight && (<div><strong>Trọng lượng:</strong><p>{product.weight} kg</p></div>)}
-                                        {product.productiondate && (<div><strong>Ngày sản xuất:</strong><p>{new Date(product.productiondate).toLocaleDateString('vi-VN')}</p></div>)}
-                                        {product.expirydate && (<div><strong>Hạn sử dụng:</strong><p>{new Date(product.expirydate).toLocaleDateString('vi-VN')}</p></div>)}
+                                        {product.expiredate && (<div><strong>Hạn sử dụng:</strong><p>{new Date(product.expiredate).toLocaleDateString('vi-VN')}</p></div>)}
                                         {product.storagetemperature && (<div><strong>Nhiệt độ bảo quản:</strong><p>{product.storagetemperature}</p></div>)}
                                     </div>
                                 </div>
@@ -425,11 +424,11 @@ const ProductDetail: React.FC = () => {
                     </div>
 
                     {relatedProducts.length > 0 && (
-                        <div className="mt-12 md:mt-16 border-t border-gray-200 pt-8">
+                        <div className="mt-12 md:mt-16 border-t border-gray-200 pt-8" data-aos="fade-up">
                             <h2 className="text-2xl font-bold text-gray-900 mb-6">Sản phẩm liên quan</h2>
                             <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
-                                {relatedProducts.map((relatedProduct) => (
-                                    <Link key={relatedProduct.productid} to={`/product/${relatedProduct.productid}`} className="flex flex-col group cursor-pointer">
+                                {relatedProducts.map((relatedProduct, index) => (
+                                    <Link key={relatedProduct.productid} to={`/product/${relatedProduct.productid}`} className="flex flex-col group cursor-pointer" data-aos="fade-up" data-aos-delay={index * 100}>
                                         <div className="w-full bg-center bg-no-repeat bg-cover rounded-xl aspect-square bg-gray-100" style={{ backgroundImage: `url(${getImageUrl(relatedProduct.imageurl)})` }} />
                                         <div className="py-2">
                                             <h3 className="font-semibold group-hover:text-green-500 transition-colors line-clamp-2">{relatedProduct.name}</h3>

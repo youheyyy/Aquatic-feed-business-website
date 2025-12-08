@@ -1,11 +1,13 @@
 // src/components/Layout.tsx
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Outlet, Link, useNavigate } from 'react-router-dom';
 import { Facebook, Youtube, MessageCircle } from 'lucide-react';
 import { useAppSelector, useAppDispatch } from '../store/hooks';
 import { logout } from '../store/authSlice';
 import { useCart } from '../contexts/CartContext';
 import { customerService } from '../api/customerService';
+import { productService } from '../api/productService';
+import { Product } from '../types/product';
 
 const Layout: React.FC = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -15,6 +17,13 @@ const Layout: React.FC = () => {
   });
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
   const [fullName, setFullName] = useState<string>('');
+
+  // Search autocomplete states
+  const [searchQuery, setSearchQuery] = useState<string>('');
+  const [searchResults, setSearchResults] = useState<Product[]>([]);
+  const [isSearching, setIsSearching] = useState(false);
+  const [showSearchDropdown, setShowSearchDropdown] = useState(false);
+  const searchRef = useRef<HTMLDivElement>(null);
 
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
@@ -57,6 +66,68 @@ const Layout: React.FC = () => {
     navigate('/login');
   };
 
+  // Debounced search effect
+  useEffect(() => {
+    const delaySearch = setTimeout(async () => {
+      if (searchQuery.trim().length >= 2) {
+        setIsSearching(true);
+        try {
+          const response = await productService.getAllProducts(1, 8, searchQuery.trim());
+          if (response.success) {
+            setSearchResults(response.data);
+            setShowSearchDropdown(true);
+          }
+        } catch (error) {
+          console.error('Error searching products:', error);
+          setSearchResults([]);
+        } finally {
+          setIsSearching(false);
+        }
+      } else {
+        setSearchResults([]);
+        setShowSearchDropdown(false);
+      }
+    }, 300);
+
+    return () => clearTimeout(delaySearch);
+  }, [searchQuery]);
+
+  // Click outside handler
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (searchRef.current && !searchRef.current.contains(event.target as Node)) {
+        setShowSearchDropdown(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  // Search handlers
+  const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setSearchQuery(e.target.value);
+  };
+
+  const handleSearchFocus = () => {
+    if (searchResults.length > 0) {
+      setShowSearchDropdown(true);
+    }
+  };
+
+  const handleProductClick = (productId: number) => {
+    setShowSearchDropdown(false);
+    setSearchQuery('');
+    navigate(`/product/${productId}`);
+  };
+
+  const formatPrice = (price: number) => {
+    return new Intl.NumberFormat('vi-VN', {
+      style: 'currency',
+      currency: 'VND'
+    }).format(price);
+  };
+
   return (
     <div className={isDarkMode ? 'dark' : ''}>
       <div className="min-h-screen bg-[#f6f8f7] dark:bg-[#102218] font-sans">
@@ -79,13 +150,87 @@ const Layout: React.FC = () => {
               </div>
 
               <div className="flex items-center gap-4">
-                <div className="hidden md:flex items-stretch rounded-lg h-10 bg-[#13ec6d]/20 dark:bg-[#13ec6d]/10">
+                <div className="hidden md:flex items-stretch rounded-lg h-10 bg-[#13ec6d]/20 dark:bg-[#13ec6d]/10 relative" ref={searchRef}>
                   <div className="flex items-center justify-center pl-4 text-[#13ec6d]/70 dark:text-[#13ec6d]/90">
                     <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                     </svg>
                   </div>
-                  <input type="text" placeholder="Tìm kiếm..." className="bg-transparent border-none outline-none px-4 text-[#0d1b13] dark:text-white placeholder:text-[#13ec6d]/70 dark:placeholder:text-[#13ec6d]/90 text-sm" />
+                  <input
+                    type="text"
+                    placeholder="Tìm kiếm sản phẩm..."
+                    className="bg-transparent border-none outline-none px-4 text-[#0d1b13] dark:text-white placeholder:text-[#13ec6d]/70 dark:placeholder:text-[#13ec6d]/90 text-sm w-64"
+                    value={searchQuery}
+                    onChange={handleSearchChange}
+                    onFocus={handleSearchFocus}
+                  />
+                  {isSearching && (
+                    <div className="flex items-center pr-4">
+                      <div className="animate-spin rounded-full h-4 w-4 border-2 border-[#13ec6d] border-t-transparent"></div>
+                    </div>
+                  )}
+
+                  {/* Search Dropdown */}
+                  {showSearchDropdown && (
+                    <div className="absolute top-full left-0 right-0 mt-2 bg-white dark:bg-[#102218] rounded-lg shadow-xl border border-[#13ec6d]/20 max-h-96 overflow-y-auto z-50">
+                      {searchResults.length > 0 ? (
+                        <div className="py-2">
+                          {searchResults.map((product) => (
+                            <div
+                              key={product.productid}
+                              onClick={() => handleProductClick(product.productid)}
+                              className="flex items-center gap-3 px-4 py-3 hover:bg-[#13ec6d]/10 cursor-pointer transition-colors border-b border-[#13ec6d]/10 last:border-b-0"
+                            >
+                              <div className="w-12 h-12 flex-shrink-0 rounded-lg overflow-hidden bg-gray-100 dark:bg-gray-800">
+                                {product.imgproduct ? (
+                                  <img
+                                    src={`http://localhost:5000${product.imgproduct}`}
+                                    alt={product.name}
+                                    className="w-full h-full object-cover"
+                                    onError={(e) => {
+                                      const target = e.target as HTMLImageElement;
+                                      target.src = '/placeholder-product.png';
+                                    }}
+                                  />
+                                ) : (
+                                  <div className="w-full h-full flex items-center justify-center text-gray-400">
+                                    <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                    </svg>
+                                  </div>
+                                )}
+                              </div>
+                              <div className="flex-1 min-w-0">
+                                <h4 className="text-sm font-medium text-[#0d1b13] dark:text-white truncate">
+                                  {product.name}
+                                </h4>
+                                <div className="flex items-center gap-2 mt-1">
+                                  <span className="text-sm font-semibold text-[#13ec6d]">
+                                    {formatPrice(product.price)}
+                                  </span>
+                                  {product.categoryname && (
+                                    <>
+                                      <span className="text-gray-400">•</span>
+                                      <span className="text-xs text-gray-500 dark:text-gray-400 truncate">
+                                        {product.categoryname}
+                                      </span>
+                                    </>
+                                  )}
+                                </div>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      ) : (
+                        <div className="px-4 py-8 text-center text-gray-500 dark:text-gray-400">
+                          <svg className="w-12 h-12 mx-auto mb-2 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                          </svg>
+                          <p className="text-sm">Không tìm thấy sản phẩm</p>
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </div>
 
                 {isAuthenticated && user ? (

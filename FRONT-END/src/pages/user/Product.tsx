@@ -112,7 +112,7 @@ const ProductManagement = () => {
             {/* Main Content */}
             <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
                 {/* Breadcrumb */}
-                <div className="mb-8">
+                <div className="mb-8" data-aos="fade-down">
                     <div className="flex items-center gap-2 mb-4 text-sm">
                         <Link to="/home" className="text-gray-500 hover:text-emerald-500">Trang chủ</Link>
                         <span className="text-gray-400">/</span>
@@ -128,7 +128,7 @@ const ProductManagement = () => {
                 <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
                     {/* Sidebar Filters */}
                     <aside className="lg:col-span-1">
-                        <div className="bg-white dark:bg-gray-800 p-6 rounded-xl border border-gray-200 dark:border-gray-700 sticky top-24">
+                        <div className="bg-white dark:bg-gray-800 p-6 rounded-xl border border-gray-200 dark:border-gray-700 sticky top-24" data-aos="fade-right">
                             <h3 className="text-lg font-bold mb-6 text-gray-900 dark:text-white">Bộ lọc</h3>
 
                             {/* Search */}
@@ -276,10 +276,12 @@ const ProductManagement = () => {
                         {!loading && !error && (
                             <>
                                 <div className={viewMode === 'grid' ? 'grid grid-cols-2 md:grid-cols-3 gap-6' : 'space-y-4'}>
-                                    {sortedProducts.map(product => (
+                                    {sortedProducts.map((product, index) => (
                                         <div
                                             key={product.productid}
                                             className="bg-white dark:bg-gray-800 p-4 rounded-xl border border-gray-200 dark:border-gray-700 hover:shadow-lg transition-shadow"
+                                            data-aos="fade-up"
+                                            data-aos-delay={index * 50}
                                         >
                                             {/* Image with hover overlay */}
                                             <div className="relative group mb-3 overflow-hidden rounded-lg">

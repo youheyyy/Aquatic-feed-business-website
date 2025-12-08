@@ -7,11 +7,9 @@ export interface Product {
   description?: string;
   unit: string;
   price: number;
-  expirydate?: string;
+  expiredate?: string;
   imgproduct?: string;
-  categoryid?: number;
-  productiondate?: string;
-  weight?: number;
+  categoryid?: number;  weight?: number;
   storagetemperature?: string;
   categoryname?: string;
   suppliername?: string;

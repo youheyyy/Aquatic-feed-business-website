@@ -28,10 +28,13 @@ class Payment {
         p.*,
         o.totalamount as order_total,
         o.status as order_status,
-        c.fullname as customer_name
+        c.fullname as customer_name,
+        u.phone as customer_phone,
+        u.avata as customer_avata
       FROM payment p
       LEFT JOIN orders o ON p.orderid = o.orderid
       LEFT JOIN customers c ON o.customerid = c.customerid
+      LEFT JOIN users u ON c.userid = u.userid
       WHERE p.is_deleted = FALSE
       ORDER BY p.paymentdate DESC
     `;
@@ -54,7 +57,8 @@ class Payment {
         o.orderdate,
         c.customerid,
         c.fullname as customer_name,
-        u.phone as customer_phone
+        u.phone as customer_phone,
+        u.avata as customer_avata
       FROM payment p
       LEFT JOIN orders o ON p.orderid = o.orderid
       LEFT JOIN customers c ON o.customerid = c.customerid
@@ -92,10 +96,13 @@ class Payment {
       SELECT 
         p.*,
         o.totalamount as order_total,
-        c.fullname as customer_name
+        c.fullname as customer_name,
+        u.phone as customer_phone,
+        u.avata as customer_avata
       FROM payment p
       LEFT JOIN orders o ON p.orderid = o.orderid
       LEFT JOIN customers c ON o.customerid = c.customerid
+      LEFT JOIN users u ON c.userid = u.userid
       WHERE LOWER(p.method) = LOWER($1) AND p.is_deleted = FALSE
       ORDER BY p.paymentdate DESC
     `;

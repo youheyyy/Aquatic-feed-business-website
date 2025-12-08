@@ -15,3 +15,66 @@ code {
   font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
     monospace;
 }
+
+/* Fix SweetAlert2 button visibility - buttons were white on white background */
+.swal2-container {
+  z-index: 99999 !important;
+}
+
+.swal2-popup {
+  z-index: 99999 !important;
+}
+
+.swal2-actions {
+  display: flex !important;
+  gap: 0.625em !important;
+  margin-top: 1.25em !important;
+}
+
+/* Style confirm button (blue) */
+.swal2-confirm {
+  background-color: #3b82f6 !important;
+  color: white !important;
+  border: none !important;
+  padding: 0.625em 1.1em !important;
+  font-size: 1em !important;
+  font-weight: 500 !important;
+  border-radius: 0.25em !important;
+  cursor: pointer !important;
+}
+
+.swal2-confirm:hover {
+  background-color: #ef4444 !important;
+}
+
+/* Style cancel button (gray) */
+.swal2-cancel {
+  background-color: #6b7280 !important;
+  color: white !important;
+  border: none !important;
+  padding: 0.625em 1.1em !important;
+  font-size: 1em !important;
+  font-weight: 500 !important;
+  border-radius: 0.25em !important;
+  cursor: pointer !important;
+}
+
+.swal2-cancel:hover {
+  background-color: #4b5563 !important;
+}
+
+/* Style deny button (red) */
+.swal2-deny {
+  background-color: #ef4444 !important;
+  color: white !important;
+  border: none !important;
+  padding: 0.625em 1.1em !important;
+  font-size: 1em !important;
+  font-weight: 500 !important;
+  border-radius: 0.25em !important;
+  cursor: pointer !important;
+}
+
+.swal2-deny:hover {
+  background-color: #dc2626 !important;
+}

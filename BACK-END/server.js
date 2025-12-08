@@ -31,6 +31,7 @@ const roleRoutes = require('./routes/roleRoutes');
 const feedbackRoutes = require('./routes/feedbackRoutes');
 const stockRoutes = require('./routes/stockRoutes');
 const cartRoutes = require('./routes/cartRoutes');
+const chatbotRoutes = require('./routes/chatbotRoutes');
 
 // Test route
 app.get('/', (req, res) => {
@@ -55,6 +56,7 @@ app.get('/', (req, res) => {
       feedback: '/api/feedbacks',
       stocks: '/api/stocks',
       cart: '/api/cart',
+      chatbot: '/api/chatbot',
       uploads: '/uploads'
     }
   });
@@ -77,6 +79,7 @@ app.use('/api/deliveries', deliveryRoutes);
 app.use('/api/feedbacks', feedbackRoutes);
 app.use('/api/stocks', stockRoutes);
 app.use('/api/cart', cartRoutes);
+app.use('/api/chatbot', chatbotRoutes);
 
 // 404 handler
 app.use((req, res) => {

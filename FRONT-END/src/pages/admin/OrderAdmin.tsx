@@ -757,107 +757,112 @@ export default function OrderAdmin() {
         </div>
 
         {showDetailModal && selectedOrder && (
-          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-            <div className="bg-white rounded-lg max-w-4xl w-full max-h-[90vh] overflow-y-auto">
-              <div className="p-6 border-b border-gray-200">
-                <div className="flex justify-between items-start">
-                  <div>
-                    <h2 className="text-2xl font-bold text-gray-900">
-                      Chi Tiết Đơn Hàng #{selectedOrder.orderid}
-                    </h2>
-                    <span className={`inline-block mt-2 px-3 py-1 rounded-full text-xs font-semibold ${statusColors[selectedOrder.status]}`}>
-                      {selectedOrder.status}
-                    </span>
-                  </div>
-                  <button
-                    onClick={() => setShowDetailModal(false)}
-                    className="text-gray-400 hover:text-gray-600"
-                  >
-                    <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                    </svg>
-                  </button>
+          <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0, 0, 0, 0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '20px' }} onClick={() => setShowDetailModal(false)}>
+            <div style={{ backgroundColor: 'white', borderRadius: '12px', padding: '24px', maxWidth: '900px', width: '100%', maxHeight: '90vh', overflowY: 'auto' }} onClick={(e) => e.stopPropagation()}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
+                <div>
+                  <h2 style={{ fontSize: '20px', fontWeight: 'bold', color: '#1f2937', margin: 0 }}>Chi Tiết Đơn Hàng #{selectedOrder.orderid}</h2>
+                  <span style={{
+                    display: 'inline-block',
+                    marginTop: '8px',
+                    padding: '4px 12px',
+                    borderRadius: '9999px',
+                    fontSize: '11px',
+                    fontWeight: 600,
+                    backgroundColor: selectedOrder.status === 'Completed' ? '#dcfce7' : selectedOrder.status === 'Pending' ? '#fef3c7' : selectedOrder.status === 'Processing' ? '#dbeafe' : selectedOrder.status === 'Shipping' ? '#f3e8ff' : '#fee2e2',
+                    color: selectedOrder.status === 'Completed' ? '#166534' : selectedOrder.status === 'Pending' ? '#854d0e' : selectedOrder.status === 'Processing' ? '#1e3a8a' : selectedOrder.status === 'Shipping' ? '#581c87' : '#991b1b'
+                  }}>
+                    {selectedOrder.status}
+                  </span>
                 </div>
+                <button onClick={() => setShowDetailModal(false)} style={{ padding: '8px', backgroundColor: '#f3f4f6', border: 'none', borderRadius: '6px', cursor: 'pointer' }}>
+                  <svg style={{ width: '20px', height: '20px' }} fill="none" stroke="#6b7280" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
               </div>
 
-              <div className="p-6">
-                <div className="mb-6">
-                  <h3 className="text-lg font-semibold text-gray-900 mb-3">Thông Tin Khách Hàng</h3>
-                  <div className="grid grid-cols-2 gap-4 bg-gray-50 p-4 rounded-lg">
+              <div style={{ borderTop: '1px solid #e5e7eb', paddingTop: '20px' }}>
+                {/* Customer Info */}
+                <div style={{ marginBottom: '20px' }}>
+                  <h3 style={{ fontSize: '16px', fontWeight: 600, color: '#1f2937', marginBottom: '12px' }}>Thông Tin Khách Hàng</h3>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', backgroundColor: '#f9fafb', padding: '16px', borderRadius: '8px' }}>
                     <div>
-                      <p className="text-sm text-gray-600">Tên khách hàng</p>
-                      <p className="font-medium">{selectedOrder.customer_name || 'N/A'}</p>
+                      <div style={{ fontSize: '13px', color: '#6b7280', marginBottom: '4px' }}>Tên khách hàng</div>
+                      <div style={{ fontSize: '15px', fontWeight: 500, color: '#1f2937' }}>{selectedOrder.customer_name || 'N/A'}</div>
                     </div>
                     <div>
-                      <p className="text-sm text-gray-600">Email</p>
-                      <p className="font-medium">{selectedOrder.customer_email || 'N/A'}</p>
+                      <div style={{ fontSize: '13px', color: '#6b7280', marginBottom: '4px' }}>Email</div>
+                      <div style={{ fontSize: '15px', fontWeight: 500, color: '#1f2937' }}>{selectedOrder.customer_email || 'N/A'}</div>
                     </div>
                     <div>
-                      <p className="text-sm text-gray-600">Số điện thoại</p>
-                      <p className="font-medium">{selectedOrder.customer_phone || 'N/A'}</p>
+                      <div style={{ fontSize: '13px', color: '#6b7280', marginBottom: '4px' }}>Số điện thoại</div>
+                      <div style={{ fontSize: '15px', fontWeight: 500, color: '#1f2937' }}>{selectedOrder.customer_phone || 'N/A'}</div>
                     </div>
                     <div>
-                      <p className="text-sm text-gray-600">Thành phố</p>
-                      <p className="font-medium">{selectedOrder.customer_city || 'N/A'}</p>
+                      <div style={{ fontSize: '13px', color: '#6b7280', marginBottom: '4px' }}>Thành phố</div>
+                      <div style={{ fontSize: '15px', fontWeight: 500, color: '#1f2937' }}>{selectedOrder.customer_city || 'N/A'}</div>
                     </div>
-                    <div className="col-span-2">
-                      <p className="text-sm text-gray-600">Địa chỉ</p>
-                      <p className="font-medium">{selectedOrder.customer_address || 'N/A'}</p>
+                    <div style={{ gridColumn: 'span 2' }}>
+                      <div style={{ fontSize: '13px', color: '#6b7280', marginBottom: '4px' }}>Địa chỉ</div>
+                      <div style={{ fontSize: '15px', fontWeight: 500, color: '#1f2937' }}>{selectedOrder.customer_address || 'N/A'}</div>
                     </div>
                   </div>
                 </div>
 
-                <div className="mb-6">
-                  <h3 className="text-lg font-semibold text-gray-900 mb-3">Thông Tin Đơn Hàng</h3>
-                  <div className="grid grid-cols-2 gap-4 bg-gray-50 p-4 rounded-lg">
+                {/* Order Info */}
+                <div style={{ marginBottom: '20px' }}>
+                  <h3 style={{ fontSize: '16px', fontWeight: 600, color: '#1f2937', marginBottom: '12px' }}>Thông Tin Đơn Hàng</h3>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', backgroundColor: '#f9fafb', padding: '16px', borderRadius: '8px' }}>
                     <div>
-                      <p className="text-sm text-gray-600">Ngày đặt hàng</p>
-                      <p className="font-medium">{formatDate(selectedOrder.orderdate)}</p>
+                      <div style={{ fontSize: '13px', color: '#6b7280', marginBottom: '4px' }}>Ngày đặt hàng</div>
+                      <div style={{ fontSize: '15px', fontWeight: 500, color: '#1f2937' }}>{formatDate(selectedOrder.orderdate)}</div>
                     </div>
                     <div>
-                      <p className="text-sm text-gray-600">Tổng số mặt hàng</p>
-                      <p className="font-medium">{orderDetails.length || selectedOrder.total_items || 0}</p>
+                      <div style={{ fontSize: '13px', color: '#6b7280', marginBottom: '4px' }}>Tổng số mặt hàng</div>
+                      <div style={{ fontSize: '15px', fontWeight: 500, color: '#1f2937' }}>{orderDetails.length || selectedOrder.total_items || 0}</div>
                     </div>
                   </div>
                 </div>
 
+                {/* Order Details */}
                 {loadingDetails ? (
-                  <div className="flex justify-center items-center py-8">
-                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
-                    <span className="ml-3">Đang tải chi tiết...</span>
+                  <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', padding: '32px 0' }}>
+                    <div style={{ width: '32px', height: '32px', border: '2px solid #e5e7eb', borderTop: '2px solid #2563eb', borderRadius: '50%', animation: 'spin 1s linear infinite' }}></div>
+                    <span style={{ marginLeft: '12px', color: '#6b7280' }}>Đang tải chi tiết...</span>
                   </div>
                 ) : orderDetails && orderDetails.length > 0 && (
-                  <div className="mb-6">
-                    <h3 className="text-lg font-semibold text-gray-900 mb-3">Chi Tiết Sản Phẩm</h3>
-                    <div className="border border-gray-200 rounded-lg overflow-hidden">
-                      <table className="w-full">
-                        <thead className="bg-gray-50">
+                  <div style={{ marginBottom: '20px' }}>
+                    <h3 style={{ fontSize: '16px', fontWeight: 600, color: '#1f2937', marginBottom: '12px' }}>Chi Tiết Sản Phẩm</h3>
+                    <div style={{ border: '1px solid #e5e7eb', borderRadius: '8px', overflow: 'hidden' }}>
+                      <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+                        <thead style={{ backgroundColor: '#f9fafb' }}>
                           <tr>
-                            <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Sản phẩm</th>
-                            <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Đơn vị</th>
-                            <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Số lượng</th>
-                            <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Đơn giá</th>
-                            <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Thành tiền</th>
+                            <th style={{ padding: '12px 16px', textAlign: 'left', fontSize: '11px', fontWeight: 600, color: '#6b7280', textTransform: 'uppercase' }}>Sản phẩm</th>
+                            <th style={{ padding: '12px 16px', textAlign: 'left', fontSize: '11px', fontWeight: 600, color: '#6b7280', textTransform: 'uppercase' }}>Đơn vị</th>
+                            <th style={{ padding: '12px 16px', textAlign: 'left', fontSize: '11px', fontWeight: 600, color: '#6b7280', textTransform: 'uppercase' }}>Số lượng</th>
+                            <th style={{ padding: '12px 16px', textAlign: 'left', fontSize: '11px', fontWeight: 600, color: '#6b7280', textTransform: 'uppercase' }}>Đơn giá</th>
+                            <th style={{ padding: '12px 16px', textAlign: 'left', fontSize: '11px', fontWeight: 600, color: '#6b7280', textTransform: 'uppercase' }}>Thành tiền</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-gray-200">
+                        <tbody>
                           {orderDetails.map((detail, index) => (
-                            <tr key={index} className="hover:bg-gray-50">
-                              <td className="px-4 py-3 text-sm">
-                                <div className="font-medium text-gray-900">
+                            <tr key={index} style={{ borderTop: index > 0 ? '1px solid #e5e7eb' : 'none' }}>
+                              <td style={{ padding: '12px 16px' }}>
+                                <div style={{ fontSize: '14px', fontWeight: 500, color: '#1f2937' }}>
                                   {detail.product_name || `Product #${detail.productid}`}
                                 </div>
                               </td>
-                              <td className="px-4 py-3 text-sm text-gray-600">
+                              <td style={{ padding: '12px 16px', fontSize: '14px', color: '#6b7280' }}>
                                 {detail.product_unit || '-'}
                               </td>
-                              <td className="px-4 py-3 text-sm text-gray-900">
+                              <td style={{ padding: '12px 16px', fontSize: '14px', color: '#1f2937' }}>
                                 {detail.quantity}
                               </td>
-                              <td className="px-4 py-3 text-sm text-gray-900">
+                              <td style={{ padding: '12px 16px', fontSize: '14px', color: '#1f2937' }}>
                                 {formatCurrency(detail.unitprice)}
                               </td>
-                              <td className="px-4 py-3 text-sm font-medium text-gray-900">
+                              <td style={{ padding: '12px 16px', fontSize: '14px', fontWeight: 500, color: '#1f2937' }}>
                                 {formatCurrency(detail.total_price || detail.subtotal || detail.quantity * detail.unitprice)}
                               </td>
                             </tr>
@@ -868,27 +873,27 @@ export default function OrderAdmin() {
                   </div>
                 )}
 
-                <div className="border-t border-gray-200 pt-4">
-                  <div className="flex justify-between items-center">
-                    <span className="text-lg font-semibold text-gray-900">Tổng cộng:</span>
-                    <span className="text-2xl font-bold text-blue-600">
+                {/* Total */}
+                <div style={{ borderTop: '1px solid #e5e7eb', paddingTop: '16px' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <span style={{ fontSize: '18px', fontWeight: 600, color: '#1f2937' }}>Tổng cộng:</span>
+                    <span style={{ fontSize: '24px', fontWeight: 'bold', color: '#2563eb' }}>
                       {formatCurrency(selectedOrder.totalamount)}
                     </span>
                   </div>
                 </div>
               </div>
 
-              <div className="p-6 bg-gray-50 border-t border-gray-200 flex justify-end gap-3">
-                <button
-                  onClick={() => setShowDetailModal(false)}
-                  className="px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-100"
-                >
+              <div style={{ display: 'flex', justifyContent: 'flex-end', borderTop: '1px solid #e5e7eb', paddingTop: '16px', marginTop: '20px' }}>
+                <button onClick={() => setShowDetailModal(false)}
+                  style={{ padding: '10px 20px', backgroundColor: '#2563eb', color: 'white', border: 'none', borderRadius: '8px', cursor: 'pointer', fontSize: '14px', fontWeight: 500 }}>
                   Đóng
                 </button>
               </div>
             </div>
           </div>
         )}
+
 
         {showPrintModal && printOrder && (
           <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
@@ -943,83 +948,133 @@ export default function OrderAdmin() {
 
         {isPrinting && printOrder && (
           <div className="print-only">
-            {Array.from({ length: printQuantity }, (_, index) => (
-              <div key={index} className="invoice-page" style={{ pageBreakAfter: index < printQuantity - 1 ? 'always' : 'auto' }}>
-                <div style={{ padding: '40px', fontFamily: 'Arial, sans-serif' }}>
-                  <div style={{ textAlign: 'center', marginBottom: '30px', borderBottom: '2px solid #333', paddingBottom: '20px' }}>
-                    <h1 style={{ fontSize: '28px', margin: '0 0 10px 0', color: '#333' }}>HÓA ĐƠN BÁN HÀNG</h1>
-                    <p style={{ margin: '5px 0', fontSize: '14px', color: '#666' }}>Cửa Hàng Thực Phẩm Sạch</p>
-                    <p style={{ margin: '5px 0', fontSize: '12px', color: '#666' }}>Địa chỉ: 123 Đường ABC, Quận XYZ, TP.HCM</p>
-                    <p style={{ margin: '5px 0', fontSize: '12px', color: '#666' }}>Điện thoại: 0123-456-789</p>
+            {
+              Array.from({ length: printQuantity }, (_, index) => {
+                // Calculate subtotal, VAT, shipping, and total
+                const subtotal = printOrder.totalamount / 1.08; // Reverse calculate assuming 8% VAT included
+                const vat = subtotal * 0.08;
+                const shipping = 0; // You can add shipping calculation logic here
+                return (
+                  <div key={index} className="invoice-page" style={{ pageBreakAfter: index < printQuantity - 1 ? 'always' : 'auto' }}>
+                    <main className="flex flex-col gap-8 bg-white p-6 sm:p-8 md:p-12">
+                      {/* Header: Logo and Company Info */}
+                      <header className="flex flex-col sm:flex-row items-start justify-between gap-8 border-b border-gray-200 pb-8">
+                        <div className="flex items-center gap-4">
+                          <div className="flex h-24 w-24 items-center justify-center rounded-lg bg-green-100">
+                            <div className="flex h-24 w-24 items-center justify-center rounded-lg overflow-hidden bg-white border border-gray-200">
+                              <img src="/test.png" alt="Logo Công ty" className="w-full h-full object-contain" />
+                            </div>
+                          </div>
+                          <div className="flex flex-col">
+                            <h2 className="text-xl font-bold text-gray-900">Công ty TNHH Thức Ăn Thủy Sản LTV</h2>
+                            <p className="text-sm text-gray-500">Chất lượng tạo nên thương hiệu</p>
+                          </div>
+                        </div>
+                        <div className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm text-right">
+                          <p className="font-medium text-gray-600">Địa chỉ:</p>
+                          <p className="text-gray-800">Số 123, Đường XYZ, P. An Hải, Q. Sơn Trà, TP. Đà Nẵng</p>
+                          <p className="font-medium text-gray-600">SĐT:</p>
+                          <p className="text-gray-800">0236 3 888 999</p>
+                          <p className="font-medium text-gray-600">MST:</p>
+                          <p className="text-gray-800">0123456789</p>
+                        </div>
+                      </header>
+                      {/* Invoice Details and Customer Info */}
+                      <section className="grid grid-cols-1 sm:grid-cols-2 gap-8">
+                        <div className="flex flex-col">
+                          <p className="text-gray-900 text-4xl font-black leading-tight tracking-tight">HÓA ĐƠN BÁN HÀNG</p>
+                          <div className="mt-4">
+                            <div className="flex justify-between gap-x-6 py-1">
+                              <p className="text-gray-500 text-sm font-normal">Số hóa đơn:</p>
+                              <p className="text-gray-800 text-sm font-medium text-right">HD{String(printOrder.orderid).padStart(7, '0')}</p>
+                            </div>
+                            <div className="flex justify-between gap-x-6 py-1">
+                              <p className="text-gray-500 text-sm font-normal">Ngày lập:</p>
+                              <p className="text-gray-800 text-sm font-medium text-right">{new Date(printOrder.orderdate).toLocaleDateString('vi-VN')}</p>
+                            </div>
+                            {printQuantity > 1 && (
+                              <div className="flex justify-between gap-x-6 py-1">
+                                <p className="text-gray-500 text-sm font-normal">Bản sao:</p>
+                                <p className="text-gray-800 text-sm font-medium text-right">{index + 1}/{printQuantity}</p>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                        <div className="bg-gray-50 p-4 rounded-lg">
+                          <h3 className="font-bold text-gray-800 mb-2">Thông tin khách hàng:</h3>
+                          <div className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
+                            <p className="text-gray-500 text-sm">Khách hàng:</p>
+                            <p className="text-gray-900 text-sm font-semibold">{printOrder.customer_name || 'N/A'}</p>
+                            <p className="text-gray-500 text-sm">Điện thoại:</p>
+                            <p className="text-gray-900 text-sm">{printOrder.customer_phone || 'N/A'}</p>
+                            <p className="text-gray-500 text-sm">Email:</p>
+                            <p className="text-gray-900 text-sm">{printOrder.customer_email || 'N/A'}</p>
+                            <p className="text-gray-500 text-sm">Địa chỉ giao:</p>
+                            <p className="text-gray-900 text-sm">{printOrder.customer_address || 'N/A'}, {printOrder.customer_city || ''}</p>
+                          </div>
+                        </div>
+                      </section>
+                      {/* Products Table */}
+                      <section className="flex flex-col">
+                        <div className="overflow-x-auto">
+                          <table className="min-w-full text-sm">
+                            <thead className="bg-gray-100">
+                              <tr>
+                                <th className="py-3 px-4 text-left font-semibold text-gray-600 w-12">STT</th>
+                                <th className="py-3 px-4 text-left font-semibold text-gray-600">Tên Sản Phẩm</th>
+                                <th className="py-3 px-4 text-center font-semibold text-gray-600">Đơn Vị</th>
+                                <th className="py-3 px-4 text-right font-semibold text-gray-600">Số Lượng</th>
+                                <th className="py-3 px-4 text-right font-semibold text-gray-600">Đơn Giá</th>
+                                <th className="py-3 px-4 text-right font-semibold text-gray-600">Thành Tiền</th>
+                              </tr>
+                            </thead>
+                            <tbody className="divide-y divide-gray-200">
+                              {((printOrder as any).order_details || []).map((detail: OrderDetail, idx: number) => (
+                                <tr key={idx} className="text-gray-800">
+                                  <td className="py-3 px-4 text-center">{idx + 1}</td>
+                                  <td className="py-3 px-4 font-medium">{detail.product_name || `Product #${detail.productid}`}</td>
+                                  <td className="py-3 px-4 text-center">{detail.product_unit || '-'}</td>
+                                  <td className="py-3 px-4 text-right">{detail.quantity}</td>
+                                  <td className="py-3 px-4 text-right">{formatCurrency(detail.unitprice)}</td>
+                                  <td className="py-3 px-4 text-right font-medium">{formatCurrency(detail.total_price || detail.subtotal || detail.quantity * detail.unitprice)}</td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+                      </section>
+                      {/* Summary */}
+                      <section className="flex flex-col items-end gap-4">
+                        <div className="w-full max-w-sm">
+                          <div className="flex justify-between py-2 border-b border-gray-200">
+                            <span className="text-gray-600">Cộng tiền hàng:</span>
+                            <span className="font-medium text-gray-800">{formatCurrency(subtotal)}</span>
+                          </div>
+                          <div className="flex justify-between py-2 border-b border-gray-200">
+                            <span className="text-gray-600">Thuế VAT (8%):</span>
+                            <span className="font-medium text-gray-800">{formatCurrency(vat)}</span>
+                          </div>
+                          <div className="flex justify-between py-2 border-b border-gray-200">
+                            <span className="text-gray-600">Phí vận chuyển:</span>
+                            <span className="font-medium text-gray-800">{formatCurrency(shipping)}</span>
+                          </div>
+                          <div className="flex justify-between py-3 mt-2 bg-green-100 px-4 rounded-lg">
+                            <span className="text-lg font-bold text-gray-900">Tổng thanh toán:</span>
+                            <span className="text-lg font-extrabold text-green-600">{formatCurrency(printOrder.totalamount)}</span>
+                          </div>
+                        </div>
+                      </section>
+                      {/* Footer Notes */}
+                      <footer className="border-t border-gray-200 pt-6 mt-4">
+                        <p className="text-sm text-gray-500 text-center">Cảm ơn quý khách đã tin tưởng và sử dụng sản phẩm của chúng tôi!</p>
+                        <p className="text-xs text-gray-400 text-center mt-1">Vui lòng kiểm tra hàng hóa trước khi thanh toán. Hóa đơn được tạo tự động từ hệ thống.</p>
+                      </footer>
+                    </main>
                   </div>
+                );
+              })
+            }
 
-                  <div style={{ marginBottom: '20px' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '15px' }}>
-                      <div>
-                        <p style={{ margin: '5px 0', fontSize: '14px' }}><strong>Mã đơn hàng:</strong> #{printOrder.orderid}</p>
-                        <p style={{ margin: '5px 0', fontSize: '14px' }}><strong>Ngày đặt:</strong> {formatDate(printOrder.orderdate)}</p>
-                      </div>
-                      <div style={{ textAlign: 'right' }}>
-                        <p style={{ margin: '5px 0', fontSize: '14px' }}><strong>Trạng thái:</strong> {statusLabels[printOrder.status]}</p>
-                        {printQuantity > 1 && <p style={{ margin: '5px 0', fontSize: '12px', color: '#666' }}>Bản {index + 1}/{printQuantity}</p>}
-                      </div>
-                    </div>
-
-                    <div style={{ backgroundColor: '#f5f5f5', padding: '15px', borderRadius: '5px', marginBottom: '20px' }}>
-                      <h3 style={{ margin: '0 0 10px 0', fontSize: '16px' }}>Thông tin khách hàng</h3>
-                      <p style={{ margin: '5px 0', fontSize: '13px' }}><strong>Tên:</strong> {printOrder.customer_name || 'N/A'}</p>
-                      <p style={{ margin: '5px 0', fontSize: '13px' }}><strong>Email:</strong> {printOrder.customer_email || 'N/A'}</p>
-                      <p style={{ margin: '5px 0', fontSize: '13px' }}><strong>Số điện thoại:</strong> {printOrder.customer_phone || 'N/A'}</p>
-                      <p style={{ margin: '5px 0', fontSize: '13px' }}><strong>Địa chỉ:</strong> {printOrder.customer_address || 'N/A'}, {printOrder.customer_city || ''}</p>
-                    </div>
-                  </div>
-
-                  <table style={{ width: '100%', borderCollapse: 'collapse', marginBottom: '20px' }}>
-                    <thead>
-                      <tr style={{ backgroundColor: '#333', color: 'white' }}>
-                        <th style={{ padding: '12px', textAlign: 'left', fontSize: '13px', border: '1px solid #ddd' }}>Sản phẩm</th>
-                        <th style={{ padding: '12px', textAlign: 'center', fontSize: '13px', border: '1px solid #ddd' }}>Đơn vị</th>
-                        <th style={{ padding: '12px', textAlign: 'center', fontSize: '13px', border: '1px solid #ddd' }}>Số lượng</th>
-                        <th style={{ padding: '12px', textAlign: 'right', fontSize: '13px', border: '1px solid #ddd' }}>Đơn giá</th>
-                        <th style={{ padding: '12px', textAlign: 'right', fontSize: '13px', border: '1px solid #ddd' }}>Thành tiền</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {((printOrder as any).order_details || []).map((detail: OrderDetail, idx: number) => (
-                        <tr key={idx} style={{ backgroundColor: idx % 2 === 0 ? '#f9f9f9' : 'white' }}>
-                          <td style={{ padding: '10px', fontSize: '13px', border: '1px solid #ddd' }}>
-                            {detail.product_name || `Product #${detail.productid}`}
-                          </td>
-                          <td style={{ padding: '10px', textAlign: 'center', fontSize: '13px', border: '1px solid #ddd' }}>
-                            {detail.product_unit || '-'}
-                          </td>
-                          <td style={{ padding: '10px', textAlign: 'center', fontSize: '13px', border: '1px solid #ddd' }}>
-                            {detail.quantity}
-                          </td>
-                          <td style={{ padding: '10px', textAlign: 'right', fontSize: '13px', border: '1px solid #ddd' }}>
-                            {formatCurrency(detail.unitprice)}
-                          </td>
-                          <td style={{ padding: '10px', textAlign: 'right', fontSize: '13px', border: '1px solid #ddd' }}>
-                            {formatCurrency(detail.total_price || detail.subtotal || detail.quantity * detail.unitprice)}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-
-                  <div style={{ textAlign: 'right', marginTop: '20px', paddingTop: '15px', borderTop: '2px solid #333' }}>
-                    <p style={{ fontSize: '20px', margin: '10px 0' }}>
-                      <strong>TỔNG CỘNG: {formatCurrency(printOrder.totalamount)}</strong>
-                    </p>
-                  </div>
-
-                  <div style={{ marginTop: '40px', textAlign: 'center', fontSize: '12px', color: '#666' }}>
-                    <p>Cảm ơn quý khách đã mua hàng!</p>
-                    <p>Hóa đơn được in tự động từ hệ thống</p>
-                  </div>
-                </div>
-              </div>
-            ))}
           </div>
         )}
 

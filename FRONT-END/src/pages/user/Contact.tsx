@@ -54,7 +54,7 @@ const ContactPage: React.FC = () => {
                     {/* Two-column layout */}
                     <div className="grid grid-cols-1 gap-12 lg:grid-cols-2 lg:gap-16">
                         {/* Left Column: Contact Info & Map */}
-                        <div className="flex flex-col gap-10">
+                        <div className="flex flex-col gap-10" data-aos="fade-left">
                             <div className="space-y-6">
                                 {/* Address */}
                                 <div className="flex items-start gap-4">
@@ -112,7 +112,7 @@ const ContactPage: React.FC = () => {
                             </div>
 
                             {/* Map */}
-                            <div className="aspect-video w-full overflow-hidden rounded-xl border border-gray-200">
+                            <div className="aspect-video w-full overflow-hidden rounded-xl border border-gray-200" data-aos="zoom-in">
                                 <iframe
                                     src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3919.447936136283!2d106.69533031533722!3d10.77698229232077!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x31752f360523a63f%3A0x2a9a5a1f0a2e3b!2sNotre%20Dame%20Cathedral%20of%20Saigon!5e0!3m2!1sen!2s!4v1678886488730!5m2!1sen!2s"
                                     width="100%"
@@ -126,7 +126,7 @@ const ContactPage: React.FC = () => {
                         </div>
 
                         {/* Right Column: Contact Form */}
-                        <div className="bg-white p-8 rounded-xl shadow-sm border border-gray-200">
+                        <div className="bg-white p-8 rounded-xl shadow-sm border border-gray-200" data-aos="fade-right">
                             <h2 className="text-2xl font-bold mb-1 text-gray-900">Gửi yêu cầu cho chúng tôi</h2>
                             <p className="text-green-700 mb-6">Điền thông tin vào biểu mẫu bên dưới.</p>
 

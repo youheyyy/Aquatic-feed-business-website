@@ -11,6 +11,7 @@ export interface Employee {
   username?: string;
   user_email?: string;
   rolename?: string;
+  avata?: string | null;
 }
 
 export interface EmployeeResponse {

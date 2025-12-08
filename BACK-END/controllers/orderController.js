@@ -61,14 +61,6 @@ class OrderController {
           item.quantity,
           item.unitprice
         ]);
-
-        // Cập nhật tồn kho (nếu có bảng stocks)
-        const stockQuery = `
-          UPDATE stocks 
-          SET quantity = quantity - $1
-          WHERE productid = $2
-        `;
-        await client.query(stockQuery, [item.quantity, item.productid]);
       }
 
       await client.query('COMMIT');
@@ -84,7 +76,6 @@ class OrderController {
 
     } catch (error) {
       await client.query('ROLLBACK');
-      console.error('Error creating order:', error);
       res.status(500).json({
         success: false,
         message: 'Lỗi khi tạo đơn hàng',
@@ -113,7 +104,6 @@ class OrderController {
         data: orders
       });
     } catch (error) {
-      console.error('Error fetching orders:', error);
       res.status(500).json({
         success: false,
         message: 'Lỗi khi lấy danh sách đơn hàng',
@@ -140,7 +130,6 @@ class OrderController {
         data: order
       });
     } catch (error) {
-      console.error('Error fetching order:', error);
       res.status(500).json({
         success: false,
         message: 'Lỗi khi lấy thông tin đơn hàng',
@@ -161,7 +150,6 @@ class OrderController {
         data: orders
       });
     } catch (error) {
-      console.error('Error fetching customer orders:', error);
       res.status(500).json({
         success: false,
         message: 'Lỗi khi lấy đơn hàng của khách hàng',
@@ -193,7 +181,6 @@ class OrderController {
         data: updatedOrder
       });
     } catch (error) {
-      console.error('Error updating order:', error);
       res.status(500).json({
         success: false,
         message: 'Lỗi khi cập nhật đơn hàng',
@@ -262,13 +249,9 @@ class OrderController {
               paymentdate: new Date()
             });
 
-            console.log(`Payment automatically created for order ${id} with method: ${paymentMethodName}`);
-
-            // Clean up stored payment method
             orderPaymentMethods.delete(parseInt(id));
           }
         } catch (paymentError) {
-          console.error('Error creating payment:', paymentError);
           // Không throw error để không ảnh hưởng đến việc cập nhật status
         }
       }
@@ -279,7 +262,6 @@ class OrderController {
         data: updatedOrder
       });
     } catch (error) {
-      console.error('Error updating order status:', error);
       res.status(500).json({
         success: false,
         message: 'Lỗi khi cập nhật trạng thái',
@@ -313,7 +295,6 @@ class OrderController {
         message: 'Xóa đơn hàng thành công'
       });
     } catch (error) {
-      console.error('Error deleting order:', error);
       res.status(500).json({
         success: false,
         message: 'Lỗi khi xóa đơn hàng',
@@ -332,7 +313,6 @@ class OrderController {
         data: stats
       });
     } catch (error) {
-      console.error('Error fetching order stats:', error);
       res.status(500).json({
         success: false,
         message: 'Lỗi khi lấy thống kê',
@@ -353,7 +333,6 @@ class OrderController {
         data: revenue
       });
     } catch (error) {
-      console.error('Error fetching revenue:', error);
       res.status(500).json({
         success: false,
         message: 'Lỗi khi lấy doanh thu',
@@ -382,7 +361,6 @@ class OrderController {
         data: orders
       });
     } catch (error) {
-      console.error('Error searching orders:', error);
       res.status(500).json({
         success: false,
         message: 'Lỗi khi tìm kiếm đơn hàng',

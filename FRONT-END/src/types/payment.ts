@@ -10,6 +10,7 @@ export interface Payment {
   order_status?: string;
   customer_name?: string;
   customer_phone?: string;
+  customer_avata?: string;
   orderdate?: string;
   customerid?: number;
 }

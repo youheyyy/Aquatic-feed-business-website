@@ -27,6 +27,10 @@ const UserAdmin: React.FC = () => {
   const [usersInRole, setUsersInRole] = useState<User[]>([]);
   const [loadingRoles, setLoadingRoles] = useState(false);
 
+
+  const [showUsersInRoleModal, setShowUsersInRoleModal] = useState(false);
+  const [selectedRoleName, setSelectedRoleName] = useState<string>('');
+
   // Create User state
   const [createForm, setCreateForm] = useState({
     username: '',
@@ -101,11 +105,14 @@ const UserAdmin: React.FC = () => {
     }
   };
 
-  const fetchUsersByRole = async (roleId: number) => {
+  const fetchUsersByRole = async (roleId: number, roleName: string) => {
     try {
       const response = await axiosInstance.get(`/users/role/${roleId}`);
       if (response.data.success) {
         setUsersInRole(response.data.data);
+        setSelectedRoleId(roleId);
+        setSelectedRoleName(roleName);
+        setShowUsersInRoleModal(true);
       }
     } catch (err: any) {
       MySwal.fire({
@@ -125,7 +132,7 @@ const UserAdmin: React.FC = () => {
         icon: 'error',
         title: 'Không thể xóa!',
         text: 'Không thể xóa tài khoản Admin',
-        confirmButtonColor: '#3b82f6'
+        confirmButtonColor: '#f90808ff'
       });
       return;
     }
@@ -139,7 +146,7 @@ const UserAdmin: React.FC = () => {
       cancelButtonColor: '#6b7280',
       confirmButtonText: 'Xóa',
       cancelButtonText: 'Hủy',
-      reverseButtons: true
+      reverseButtons: false,  // Hủy bên trái, Xóa bên phải
     });
 
     if (!result.isConfirmed) return;
@@ -495,8 +502,7 @@ const UserAdmin: React.FC = () => {
                             <td className="px-6 py-4 whitespace-nowrap text-sm">
                               <button
                                 onClick={() => {
-                                  setSelectedRoleId(role.roleid);
-                                  fetchUsersByRole(role.roleid);
+                                  fetchUsersByRole(role.roleid, role.rolename);
                                 }}
                                 className="text-blue-600 hover:text-blue-900 font-medium transition-colors"
                               >
@@ -509,41 +515,7 @@ const UserAdmin: React.FC = () => {
                     </table>
                   </div>
 
-                  {selectedRoleId > 0 && (
-                    <div className="bg-gray-50 rounded-lg p-6 border border-gray-200">
-                      <h3 className="text-lg font-semibold text-gray-900 mb-4">
-                        Users có role ID: {selectedRoleId}
-                      </h3>
-                      <p className="text-sm text-gray-500 mb-4">Tổng số: {usersInRole.length} người dùng</p>
 
-                      {usersInRole.length > 0 ? (
-                        <div className="overflow-x-auto">
-                          <table className="min-w-full divide-y divide-gray-200 bg-white rounded-lg">
-                            <thead className="bg-gray-50">
-                              <tr>
-                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Mã người dùng</th>
-                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tên người dùng</th>
-                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Email</th>
-                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Số điện thoại</th>
-                              </tr>
-                            </thead>
-                            <tbody className="bg-white divide-y divide-gray-200">
-                              {usersInRole.map((user) => (
-                                <tr key={user.userid} className="hover:bg-gray-50">
-                                  <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{user.userid}</td>
-                                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{user.username}</td>
-                                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{user.email}</td>
-                                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{user.phone || 'N/A'}</td>
-                                </tr>
-                              ))}
-                            </tbody>
-                          </table>
-                        </div>
-                      ) : (
-                        <p className="text-gray-500 text-center py-8">Không có user nào trong role này</p>
-                      )}
-                    </div>
-                  )}
                 </>
               )}
             </div>
@@ -570,7 +542,7 @@ const UserAdmin: React.FC = () => {
                 <div className="space-y-5">
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Chọn ngươi dùng
+                      Chọn người dùng
                     </label>
                     <select
                       value={assignUserId}
@@ -699,6 +671,63 @@ const UserAdmin: React.FC = () => {
           </div>
         </div>
       )}
+      {/* View Users in Role Modal */}
+      {showUsersInRoleModal && (
+        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0, 0, 0, 0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '20px' }} onClick={() => setShowUsersInRoleModal(false)}>
+          <div style={{ backgroundColor: 'white', borderRadius: '12px', padding: '24px', maxWidth: '900px', width: '100%', maxHeight: '90vh', overflowY: 'auto' }} onClick={(e) => e.stopPropagation()}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
+              <div>
+                <h2 style={{ fontSize: '20px', fontWeight: 'bold', color: '#1f2937', margin: 0 }}>Danh sách người dùng</h2>
+                <p style={{ fontSize: '14px', color: '#6b7280', marginTop: '4px' }}>Vai trò: <span style={{ fontWeight: 600, color: '#2563eb' }}>{selectedRoleName}</span></p>
+              </div>
+              <button onClick={() => setShowUsersInRoleModal(false)} style={{ padding: '8px', backgroundColor: '#f3f4f6', border: 'none', borderRadius: '6px', cursor: 'pointer' }}>
+                <X size={20} color="#6b7280" />
+              </button>
+            </div>
+
+            <div style={{ borderTop: '1px solid #e5e7eb', paddingTop: '20px' }}>
+              <p style={{ fontSize: '14px', color: '#6b7280', marginBottom: '16px' }}>Tổng số: <span style={{ fontWeight: 600, color: '#1f2937' }}>{usersInRole.length}</span> người dùng</p>
+
+              {usersInRole.length > 0 ? (
+                <div style={{ overflowX: 'auto' }}>
+                  <table style={{ width: '100%', borderCollapse: 'collapse', backgroundColor: 'white', border: '1px solid #e5e7eb', borderRadius: '8px', overflow: 'hidden' }}>
+                    <thead>
+                      <tr style={{ backgroundColor: '#f9fafb', borderBottom: '1px solid #e5e7eb' }}>
+                        <th style={{ padding: '12px 16px', textAlign: 'left', fontSize: '13px', fontWeight: 600, color: '#6b7280', textTransform: 'uppercase' }}>Mã người dùng</th>
+                        <th style={{ padding: '12px 16px', textAlign: 'left', fontSize: '13px', fontWeight: 600, color: '#6b7280', textTransform: 'uppercase' }}>Tên người dùng</th>
+                        <th style={{ padding: '12px 16px', textAlign: 'left', fontSize: '13px', fontWeight: 600, color: '#6b7280', textTransform: 'uppercase' }}>Email</th>
+                        <th style={{ padding: '12px 16px', textAlign: 'left', fontSize: '13px', fontWeight: 600, color: '#6b7280', textTransform: 'uppercase' }}>Số điện thoại</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {usersInRole.map((user) => (
+                        <tr key={user.userid} style={{ borderBottom: '1px solid #e5e7eb', transition: 'background-color 0.2s' }}
+                          onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#f9fafb'}
+                          onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'white'}>
+                          <td style={{ padding: '12px 16px', whiteSpace: 'nowrap', fontSize: '14px', fontWeight: 500, color: '#1f2937' }}>{user.userid}</td>
+                          <td style={{ padding: '12px 16px', whiteSpace: 'nowrap', fontSize: '14px', color: '#1f2937' }}>{user.username}</td>
+                          <td style={{ padding: '12px 16px', whiteSpace: 'nowrap', fontSize: '14px', color: '#6b7280' }}>{user.email}</td>
+                          <td style={{ padding: '12px 16px', whiteSpace: 'nowrap', fontSize: '14px', color: '#6b7280' }}>{user.phone || 'N/A'}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              ) : (
+                <p style={{ color: '#6b7280', textAlign: 'center', padding: '32px 0' }}>Không có user nào trong role này</p>
+              )}
+            </div>
+
+            <div style={{ display: 'flex', justifyContent: 'flex-end', borderTop: '1px solid #e5e7eb', paddingTop: '16px', marginTop: '20px' }}>
+              <button onClick={() => setShowUsersInRoleModal(false)}
+                style={{ padding: '10px 20px', backgroundColor: '#2563eb', color: 'white', border: 'none', borderRadius: '8px', cursor: 'pointer', fontSize: '14px', fontWeight: 500 }}>
+                Đóng
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
     </div>
   );
 };

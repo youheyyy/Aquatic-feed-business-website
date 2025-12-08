@@ -31,13 +31,13 @@ const ProductAdmin = () => {
   const [newProduct, setNewProduct] = useState<Partial<Product>>({
     name: '', unit: '', price: undefined, categoryid: undefined,
     description: '', supplierid: undefined, weight: undefined,
-    storagetemperature: '', expirydate: '', productiondate: ''
+    storagetemperature: '', expiredate: ''
   });
 
   const [editProduct, setEditProduct] = useState<Partial<Product>>({
     productid: undefined, name: '', unit: '', price: undefined,
     categoryid: undefined, description: '', supplierid: undefined,
-    weight: undefined, storagetemperature: '', expirydate: '', productiondate: ''
+    weight: undefined, storagetemperature: '', expiredate: ''
   });
 
   const [newProductImages, setNewProductImages] = useState<ProductImage[]>([]);
@@ -148,13 +148,46 @@ const ProductAdmin = () => {
     setImages([...currentImages, ...newImages]);
   };
 
-  const removeImage = (index: number, isEdit: boolean = false) => {
+  const removeImage = async (index: number, isEdit: boolean = false) => {
     const currentImages = isEdit ? editProductImages : newProductImages;
     const setImages = isEdit ? setEditProductImages : setNewProductImages;
+
+    // Nếu đang ở chế độ edit và ảnh có imageid (ảnh đã tồn tại trong DB)
+    if (isEdit && currentImages[index].imageid) {
+      try {
+        // Xóa ảnh khỏi database ngay lập tức
+        await imageService.deleteImage(currentImages[index].imageid!);
+
+        // Hiển thị thông báo thành công
+        await MySwal.fire({
+          icon: 'success',
+          title: 'Đã xóa!',
+          text: 'Xóa ảnh thành công!',
+          confirmButtonColor: '#3b82f6',
+          timer: 1500,
+          timerProgressBar: true,
+          showConfirmButton: false
+        });
+      } catch (err) {
+        // Hiển thị lỗi nếu xóa thất bại
+        MySwal.fire({
+          icon: 'error',
+          title: 'Lỗi!',
+          text: 'Không thể xóa ảnh',
+          confirmButtonColor: '#3b82f6'
+        });
+        return; // Không xóa khỏi UI nếu xóa DB thất bại
+      }
+    }
+
+    // Xóa ảnh khỏi danh sách hiển thị
     const newImages = currentImages.filter((_, i) => i !== index);
+
+    // Nếu xóa ảnh chính, đặt ảnh đầu tiên làm ảnh chính
     if (newImages.length > 0 && !newImages.some(img => img.ismain)) {
       newImages[0].ismain = true;
     }
+
     setImages(newImages);
   };
 
@@ -258,8 +291,7 @@ const ProductAdmin = () => {
       supplierid: product.supplierid,
       weight: product.weight,
       storagetemperature: product.storagetemperature,
-      expirydate: product.expirydate,
-      productiondate: product.productiondate
+      expiredate: product.expiredate,
     });
 
     try {
@@ -283,10 +315,13 @@ const ProductAdmin = () => {
     try {
       const response = await productService.updateProduct(editProduct.productid, editProduct);
       if (response.success) {
+        // Xử lý ảnh: chỉ upload ảnh mới và cập nhật trạng thái ismain cho ảnh cũ
         for (const img of editProductImages) {
           if (img.file) {
+            // Upload ảnh mới từ file
             await imageService.uploadImage(img.file, editProduct.productid, img.ismain);
           } else if (img.imageid) {
+            // Cập nhật trạng thái ismain cho ảnh đã tồn tại
             await imageService.updateImage(img.imageid, { ismain: img.ismain });
           }
         }
@@ -541,18 +576,10 @@ const ProductAdmin = () => {
                 </div>
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '16px' }}>
-                <div>
-                  <div style={{ fontSize: '13px', color: '#6b7280', marginBottom: '4px' }}>Ngày sản xuất</div>
-                  <div style={{ fontSize: '15px', fontWeight: 500, color: '#1f2937' }}>
-                    {viewProduct.productiondate ? new Date(viewProduct.productiondate).toLocaleDateString('vi-VN') : 'N/A'}
-                  </div>
-                </div>
-                <div>
-                  <div style={{ fontSize: '13px', color: '#6b7280', marginBottom: '4px' }}>Hạn sử dụng</div>
-                  <div style={{ fontSize: '15px', fontWeight: 500, color: '#1f2937' }}>
-                    {viewProduct.expirydate ? new Date(viewProduct.expirydate).toLocaleDateString('vi-VN') : 'N/A'}
-                  </div>
+              <div style={{ marginBottom: '16px' }}>
+                <div style={{ fontSize: '13px', color: '#6b7280', marginBottom: '4px' }}>Hạn sử dụng</div>
+                <div style={{ fontSize: '15px', fontWeight: 500, color: '#1f2937' }}>
+                  {viewProduct.expiredate ? new Date(viewProduct.expiredate).toLocaleDateString('vi-VN') : 'N/A'}
                 </div>
               </div>
 
@@ -637,17 +664,10 @@ const ProductAdmin = () => {
               </div>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '16px' }}>
-              <div>
-                <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: 500, color: '#374151' }}>Ngày sản xuất</label>
-                <input type="date" value={newProduct.productiondate || ''} onChange={(e) => setNewProduct({ ...newProduct, productiondate: e.target.value })}
-                  style={{ width: '100%', padding: '10px', border: '1px solid #e5e7eb', borderRadius: '8px', fontSize: '14px' }} />
-              </div>
-              <div>
-                <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: 500, color: '#374151' }}>Hạn sử dụng</label>
-                <input type="date" value={newProduct.expirydate || ''} onChange={(e) => setNewProduct({ ...newProduct, expirydate: e.target.value })}
-                  style={{ width: '100%', padding: '10px', border: '1px solid #e5e7eb', borderRadius: '8px', fontSize: '14px' }} />
-              </div>
+            <div style={{ marginBottom: '16px' }}>
+              <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: 500, color: '#374151' }}>Hạn sử dụng</label>
+              <input type="date" value={newProduct.expiredate || ''} onChange={(e) => setNewProduct({ ...newProduct, expiredate: e.target.value })}
+                style={{ width: '100%', padding: '10px', border: '1px solid #e5e7eb', borderRadius: '8px', fontSize: '14px' }} />
             </div>
 
             {renderImageSection(newProductImages, false)}
@@ -729,17 +749,10 @@ const ProductAdmin = () => {
               </div>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '16px' }}>
-              <div>
-                <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: 500, color: '#374151' }}>Ngày sản xuất</label>
-                <input type="date" value={editProduct.productiondate?.split('T')[0] || ''} onChange={(e) => setEditProduct({ ...editProduct, productiondate: e.target.value })}
-                  style={{ width: '100%', padding: '10px', border: '1px solid #e5e7eb', borderRadius: '8px', fontSize: '14px' }} />
-              </div>
-              <div>
-                <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: 500, color: '#374151' }}>Hạn sử dụng</label>
-                <input type="date" value={editProduct.expirydate?.split('T')[0] || ''} onChange={(e) => setEditProduct({ ...editProduct, expirydate: e.target.value })}
-                  style={{ width: '100%', padding: '10px', border: '1px solid #e5e7eb', borderRadius: '8px', fontSize: '14px' }} />
-              </div>
+            <div style={{ marginBottom: '16px' }}>
+              <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: 500, color: '#374151' }}>Hạn sử dụng</label>
+              <input type="date" value={editProduct.expiredate?.split('T')[0] || ''} onChange={(e) => setEditProduct({ ...editProduct, expiredate: e.target.value })}
+                style={{ width: '100%', padding: '10px', border: '1px solid #e5e7eb', borderRadius: '8px', fontSize: '14px' }} />
             </div>
 
             {renderImageSection(editProductImages, true)}
