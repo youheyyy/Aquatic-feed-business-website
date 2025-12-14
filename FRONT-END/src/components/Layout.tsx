@@ -8,6 +8,7 @@ import { useCart } from '../contexts/CartContext';
 import { customerService } from '../api/customerService';
 import { productService } from '../api/productService';
 import { Product } from '../types/product';
+import ChatbotWidget from './chatbot/ChatbotWidget';
 
 const Layout: React.FC = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -368,6 +369,8 @@ const Layout: React.FC = () => {
           </div>
         </footer>
       </div>
+      {/* Thêm chatbot vào đây */}
+      <ChatbotWidget />
     </div>
   );
 };

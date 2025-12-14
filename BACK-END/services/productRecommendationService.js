@@ -6,7 +6,8 @@ class ProductRecommendationService {
     async searchProducts(keywords, limit = 10) {
         try {
             if (!keywords || keywords.length === 0) {
-                return await Product.getAll();
+                const result = await Product.getAll(1, limit);
+                return result.data; // Trả về array data thay vì toàn bộ object
             }
 
             // Tạo search query từ keywords
@@ -25,8 +26,8 @@ class ProductRecommendationService {
     // Lọc sản phẩm theo danh mục
     async getProductsByCategory(categoryId, limit = 10) {
         try {
-            const products = await Product.getByCategory(categoryId);
-            return products.slice(0, limit);
+            const result = await Product.getByCategory(categoryId, 1, limit);
+            return result.data;
         } catch (error) {
             console.error('Error getting products by category:', error);
             throw error;
@@ -45,8 +46,8 @@ class ProductRecommendationService {
 
             // Nếu không tìm thấy hoặc không có từ khóa, lấy sản phẩm mới nhất
             if (products.length === 0) {
-                const allProducts = await Product.getAll();
-                products = allProducts.slice(0, limit);
+                const result = await Product.getAll(1, limit);
+                products = result.data; // Lấy array data từ object result
             }
 
             return products;
@@ -65,7 +66,8 @@ class ProductRecommendationService {
             }
 
             // Lấy sản phẩm cùng danh mục
-            const relatedProducts = await Product.getByCategory(product.category_id);
+            const result = await Product.getByCategory(product.categoryid, 1, limit + 1);
+            const relatedProducts = result.data;
 
             // Loại bỏ sản phẩm hiện tại và giới hạn số lượng
             return relatedProducts
@@ -79,12 +81,17 @@ class ProductRecommendationService {
 
     // Format sản phẩm cho chatbot response
     formatProductsForChat(products) {
+        if (!Array.isArray(products)) {
+            console.warn('formatProductsForChat received non-array:', products);
+            return [];
+        }
+
         return products.map(product => ({
-            product_id: product.product_id,
+            product_id: product.product_id || product.productid,
             name: product.name,
             price: product.price,
-            image: product.image,
-            category_name: product.category_name,
+            image: product.image || product.imageurl,
+            category_name: product.category_name || product.categoryname,
             description: product.description,
             stock: product.stock
         }));

@@ -1,7 +1,7 @@
 // src/contexts/ChatbotContext.tsx
-import React, { createContext, useContext, useState, useCallback, ReactNode } from 'react';
-import { ChatMessage, ChatbotState } from '../types/chatbot';
+import React, { ReactNode, createContext, useCallback, useContext, useState } from 'react';
 import { chatbotService } from '../api/chatbotService';
+import { ChatMessage, ChatbotState } from '../types/chatbot';
 
 interface ChatbotContextType extends ChatbotState {
     sendMessage: (message: string) => Promise<void>;

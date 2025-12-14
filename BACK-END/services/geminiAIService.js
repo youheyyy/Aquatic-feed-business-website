@@ -15,7 +15,7 @@ class GeminiAIService {
         try {
             this.genAI = new GoogleGenerativeAI(this.apiKey);
 
-            // Sử dụng gemini-pro (model ổn định, tương thích v1beta)
+            // Sử dụng gemini-1.5-flash (model mới nhất)
             this.model = this.genAI.getGenerativeModel({
                 model: "gemini-pro",
             });
@@ -194,7 +194,7 @@ Trả về JSON với format:
                 keywords: []
             };
         } catch (error) {
-            console.error('Error analyzing product intent:', error);
+            console.error('Error analyzing product intent:', error.message);
             // Fallback khi gặp lỗi
             return this.fallbackAnalyzeIntent(message);
         }
@@ -234,7 +234,7 @@ Trợ lý:`;
                 error: null
             };
         } catch (error) {
-            console.error('Error generating AI response:', error);
+            console.error('Error generating AI response:', error.message);
             // Fallback response
             return {
                 success: true,
@@ -304,7 +304,7 @@ Hãy:
                 recommendedProducts: products.slice(0, 3)
             };
         } catch (error) {
-            console.error('Error generating product recommendation:', error);
+            console.error('Error generating product recommendation:', error.message);
             // Fallback khi gặp lỗi
             return {
                 success: true,

@@ -386,8 +386,8 @@ Dự án này được phân phối dưới giấy phép MIT. Xem file `LICENSE`
 
 ## 📧 Liên hệ
 
-- **Email**: your-email@example.com
-- **GitHub**: [@yourusername](https://github.com/yourusername)
+- **Email**: thanhvinhly369@gmail.com
+- **GitHub**: https://github.com/youheyyy
 
 ## 🙏 Acknowledgments
 

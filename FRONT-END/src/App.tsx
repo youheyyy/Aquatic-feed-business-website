@@ -25,8 +25,8 @@ import Contact from './pages/user/Contact';
 import OrderDetail from './pages/user/OrderDetail';
 
 // Admin layout and pages
-import AdminDashboard from './pages/admin/AdminDashboard'; // This is the layout wrapper
-import Dashboard from './pages/admin/Dashboard'; // This is the dashboard content page
+import AdminDashboard from './pages/admin/AdminDashboard';
+import Dashboard from './pages/admin/Dashboard';
 import UserAdmin from './pages/admin/UserAdmin';
 import ProductAdmin from './pages/admin/ProductAdmin';
 import CategoryAdmin from './pages/admin/CategoryAdmin';
@@ -36,6 +36,7 @@ import EmployeeAdmin from './pages/admin/EmployeeAdmin';
 import CustomerAdmin from './pages/admin/CustomerAdmin';
 import FeedbackAdmin from './pages/admin/FeedbackAdmin';
 import PaymentAdmin from './pages/admin/PaymentAdmin';
+import WarehouseAdmin from './pages/admin/WarehouseAdmin';
 
 function App() {
   return (
@@ -80,6 +81,7 @@ function App() {
                   <Route path="/admin/customers" element={<CustomerAdmin />} />
                   <Route path="/admin/feedback" element={<FeedbackAdmin />} />
                   <Route path="/admin/payments" element={<PaymentAdmin />} />
+                  <Route path="/admin/warehouses" element={<WarehouseAdmin />} />
                 </Route>
               </Route>
 
@@ -88,11 +90,9 @@ function App() {
 
             </Routes>
           </Router>
-          {/* Chatbot Widget - hiển thị trên tất cả trang user */}
-          <ChatbotWidget />
         </CartProvider>
       </ChatbotProvider>
-    </Provider >
+    </Provider>
   );
 }
 

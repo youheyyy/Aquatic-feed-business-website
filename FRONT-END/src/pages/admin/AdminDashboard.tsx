@@ -78,6 +78,7 @@ const AdminDashboard = () => {
     { name: 'Khách hàng', icon: Users, hasSubmenu: true, path: '/admin/customers' },
     { name: 'Nhân viên', icon: Users, hasSubmenu: true, path: '/admin/employees' },
     { name: 'Thanh toán', icon: DollarSign, hasSubmenu: true, path: '/admin/payments' },
+    { name: 'Kho', icon: Package, hasSubmenu: true, path: '/admin/warehouses' },
     { name: 'Nhà cung cấp', icon: Package, hasSubmenu: true, path: '/admin/suppliers' },
     { name: 'Danh mục', icon: Menu, hasSubmenu: true, path: '/admin/categories' },
     { name: 'Phản hồi', icon: FileText, hasSubmenu: true, path: '/admin/feedback' },

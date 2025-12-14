@@ -26,12 +26,13 @@ const supplierRoutes = require('./routes/supplierRoutes');
 const orderDetailRoutes = require('./routes/orderDetailRoutes');
 const paymentRoutes = require('./routes/paymentRoutes');
 const imageRoutes = require('./routes/imageRoutes');
-const deliveryRoutes = require('./routes/deliveryRoutes');
 const roleRoutes = require('./routes/roleRoutes');
 const feedbackRoutes = require('./routes/feedbackRoutes');
-const stockRoutes = require('./routes/stockRoutes');
 const cartRoutes = require('./routes/cartRoutes');
 const chatbotRoutes = require('./routes/chatbotRoutes');
+const warehouseRoutes = require('./routes/warehouseRoutes');
+const warehouseInventoryRoutes = require('./routes/warehouseInventoryRoutes');
+const inventoryRoutes = require('./routes/inventoryRoutes');
 
 // Test route
 app.get('/', (req, res) => {
@@ -52,11 +53,12 @@ app.get('/', (req, res) => {
       suppliers: '/api/suppliers',
       payments: '/api/payments',
       images: '/api/images',
-      deliveries: '/api/deliveries',
       feedback: '/api/feedbacks',
-      stocks: '/api/stocks',
       cart: '/api/cart',
       chatbot: '/api/chatbot',
+      warehouses: '/api/warehouses',
+      warehouseInventory: '/api/warehouse-inventory',
+      inventory: '/api/inventory',
       uploads: '/uploads'
     }
   });
@@ -75,11 +77,12 @@ app.use('/api/categories', categoryRoutes);
 app.use('/api/suppliers', supplierRoutes);
 app.use('/api/payments', paymentRoutes);
 app.use('/api/images', imageRoutes);
-app.use('/api/deliveries', deliveryRoutes);
 app.use('/api/feedbacks', feedbackRoutes);
-app.use('/api/stocks', stockRoutes);
 app.use('/api/cart', cartRoutes);
 app.use('/api/chatbot', chatbotRoutes);
+app.use('/api/warehouses', warehouseRoutes);
+app.use('/api/warehouse-inventory', warehouseInventoryRoutes);
+app.use('/api/inventory', inventoryRoutes);
 
 // 404 handler
 app.use((req, res) => {
